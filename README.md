@@ -1,51 +1,33 @@
-# 舞序 v3.0.1 — Mikan设计
+# 舞序 · Dance Sequence Studio
 
-完整前后端源码，可独立部署到自己的 Cloudflare Workers，无需 ChatGPT Sites、模型 API 或数据库。默认公开访问。
+舞序是一个舞蹈编排工作台。将动作排成时间轴，检查衔接，再生成中文分镜和英文视频提示词。当前收录 1,000 条动作，其中 710 条可直接编排，另有 100 套编排模板。
 
-## 文件说明
+[生产站](https://dance.zwh233.top/)
 
-- `worker.js`：已构建的完整 Worker，可直接部署。
-- `src/page.html`：页面样式与浏览器交互。
-- `src/server.js`：冲突检查、自动优化、分页查询、提示词生成及请求校验。
-- `src/library.json`：648 条动作资料，保留原始来源字段。
-- `scripts/build.mjs`：把源码重新组合为 worker.js。
-- `wrangler.jsonc`：Worker 名称 mikan-dance，域名 dance.zwh233.top。
-- `LICENSE`：本站原创部分的版权说明。
-- `THIRD_PARTY_NOTICES.txt`：引用资料的 MIT 原版权声明和许可全文。
+## 本地开发
 
-## 命令行部署
-
-安装 Node.js 22 或更新版本，在本目录运行：
+使用 Node.js 22 或更新版本。
 
 ```sh
 npm install
-npx wrangler login
-npm run deploy
+npm run dev
 ```
 
-登录自己的 Cloudflare 账号。zwh233.top 必须是该账号内的有效 Cloudflare 域名；配置文件会请求绑定 dance.zwh233.top，Cloudflare 自动管理自定义域名的 DNS 与证书。如果账号尚未启用 workers.dev，首次部署可能要求先设置。
+`npm run build` 将页面、动作库和服务端代码打包为 `worker.js`。该文件是构建产物。项目通过浏览器本地存储恢复编排，也支持导入和导出 JSON。
 
-若 dance.zwh233.top 已有 CNAME 指向 custom-domains.chatgpt.site，先核对并移除这一条旧绑定记录，再绑定 Worker 自定义域名；不要删除主站 www 或根域名记录。之前 ChatGPT Sites 的验证 TXT 对这个独立 Worker 不起作用。
+## 生产部署
 
-## 控制台部署
+Cloudflare Workers Builds 跟踪私有仓库的 `main` 分支，执行 `npm run build` 和 `npx wrangler deploy`。生产域名为 `dance.zwh233.top`，HTTP 请求跳转至 HTTPS。
 
-1. 进入 Cloudflare → Workers & Pages，创建 mikan-dance Worker。
-2. 在代码编辑器中，用本包 worker.js 的全部内容替换示例代码，保存并部署。代码采用带 export default 的 ES Module 格式。
-3. 在 Worker 的 Settings → Domains & Routes → Add → Custom Domain 添加 dance.zwh233.top。
-4. 等域名与证书生效后访问 https://dance.zwh233.top。不配置 Cloudflare Access 登录限制，即可公开访问。
+在 Cloudflare 生产环境配置 `TURNSTILE_SITE_KEY`、加密的 `TURNSTILE_SECRET`、`ACCESS_ISSUER` 和 `ACCESS_AUD`。Access 邮箱一次性验证码应用只保护 `/verify-template-email`。Durable Objects 保存模板会话和 IP 限流状态。
 
-## 修改与本地开发
+首次加载模板触发 Turnstile。同一会话加载第 11 套不同模板时触发邮箱验证，重复加载同一套不占名额。单个 IP 在滚动一秒内发起超过 10 次模板请求会封锁 10 分钟。
 
-修改 src/ 内文件，再执行 npm run build。npm run dev 会启动 Wrangler 开发服务器。
+## 源码与许可
 
-不要双击 HTML 当成离线版使用，编排和生成依赖 /api/ 服务端接口。首次使用序列为空白，之后会恢复同一浏览器 localStorage 中保存的序列和音乐设置。
+- `src/page.html` 包含页面和浏览器交互。
+- `src/server.js` 包含服务端衔接判断、自动优化、模板和接口。
+- `src/library.json` 包含完整动作库。370 条为舞序原创编排，630 条引用 LoveRain1997 的资料。
+- `LICENSE` 说明舞序原创部分的版权。第三方 MIT 授权材料保留原版权和许可全文，见 `THIRD_PARTY_NOTICES.txt`。[上游资料](https://github.com/LoveRain1997/h3-prompt-journal)
 
-增减动作时，也需同步 src/page.html 中的 TOTALS 收录统计；模板示例 ID 位于 DEMOS。
-
-## 版权与安全
-
-网站原创部分署名 Mikan；引用的 h3-prompt-journal 资料保留 LoveRain1997 的 MIT 声明及来源。MIT 不自动覆盖被引用的第三方视频、音乐等素材。
-
-本包不含 Cloudflare Token、账号密码或会话凭据。不要将 Token、.env 或私有源码提交至公开仓库。服务端规则和完整数据不作为静态文件提供；可见页面和正常接口响应无法保证不可复制。
-
-当前频率限制是 Worker 实例内存中的基础限制，并非跨节点共享的严格配额。公网运营如需严格防滥用，可进一步配置 Cloudflare WAF、Turnstile 或持久化计数。
+舞序原创部分保留版权。对外分享可使用单独提取的上游资料索引及随附的第三方许可。
