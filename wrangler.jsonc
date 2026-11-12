@@ -2,8 +2,28 @@
   "name": "mikan-dance",
   "main": "worker.js",
   "compatibility_date": "2026-11-12",
-  "workers_dev": true,
+  "workers_dev": false,
   "routes": [
-    { "pattern": "dance.zwh233.top", "custom_domain": true }
+    {
+      "pattern": "dance.zwh233.top",
+      "custom_domain": true
+    }
+  ],
+  "preview_urls": false,
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "IP_THROTTLE",
+        "class_name": "IpThrottle"
+      }
+    ]
+  },
+  "migrations": [
+    {
+      "new_sqlite_classes": [
+        "IpThrottle"
+      ],
+      "tag": "ip-throttle-v1"
+    }
   ]
 }

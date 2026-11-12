@@ -11,11 +11,68 @@ function plan(){let time=0,rows=[],issues=[];state.sequence.forEach(x=>{const d=
 function bridge(a,b){const pool=DATA.filter(d=>d.ready&&d.id!==a.id&&d.id!==b.id);for(const d of pool)if(!edge(a,d)&&!edge(d,b))return[d];for(const d of pool.filter(d=>!edge(a,d)))for(const e of pool)if(!edge(d,e)&&!edge(e,b))return[d,e];return null}
 function makePrompt(p){const music=state.music==='自定义'?state.customMusic:MUSIC_PRESETS[state.music];return `One adult solo dancer, consistent identity and outfit, neutral studio background. Full body including hands and feet stays visible. One continuous take, no cuts, no extra people. Tempo ${state.bpm} BPM; duration ${state.target} seconds. Beat grid is a choreography plan, not audio-verified.\nCAMERA: Real camera at chest height, 5 metres in front, level lens facing the dancer. ${state.camera==='fixed'?'Locked-off camera throughout.':'Camera tracks laterally with the dancer at constant distance; movement starts with the dancer and slows with recovery; no zoom.'}\n\n`+p.rows.map(r=>`${r.start.toFixed(3)}–${r.end.toFixed(3)}s (${r.beats} beats): ${r.en} Camera maintains full-body framing during the same time interval.`).join('\n')+(p.hold?`\n${p.time.toFixed(3)}–${state.target.toFixed(3)}s: Keep the final balanced pose with natural breathing; no additional gesture. Camera holds the same framing.`:'')+'\n\nNatural weight transfer, believable inertia, continuous motion and clean recovery. No teleportation, wardrobe changes, body morphing, duplicated limbs or abrupt framing changes.\n\nMUSIC STYLE:\n'+music}
 state=validate(state);if(state.customMusic.length>8000)throw Error('自定义音乐最多 8000 字符');
-function analyze(){const p=plan();return {plan:{...p,rows:p.rows.map(r=>({id:r.id,name:r.name,style:r.style,type:r.type,beats:r.beats,minBeats:byId.get(r.id).beats,start:r.start,end:r.end,ready:r.ready}))},conflicts:sequenceConflicts(state.sequence)}}
-function optimize(){if(!state.sequence.length)throw Error('先添加动作，再自动优化');let seq=state.sequence.map(x=>({id:x.id,beats:Math.max(x.beats,byId.get(x.id).beats)})),inserted=0;for(let i=1;i<seq.length;i++){const a=byId.get(seq[i-1].id),b=byId.get(seq[i].id);if(edge(a,b)){const path=bridge(a,b);if(!path)throw Error('无法自动衔接第 '+i+'、'+(i+1)+' 个动作，请更换其中一个动作');seq.splice(i,0,...path.map(d=>({id:d.id,beats:d.beats})));inserted+=path.length;i+=path.length}}if(seq.length>200)throw Error('优化后超过 200 个动作');const duration=seq.reduce((s,x)=>s+x.beats*60/state.bpm,0);if(duration>120)throw Error('当前动作超过 120 秒，请减少动作或提高 BPM');const last=byId.get(seq.at(-1).id);let target=Math.max(2,state.target,duration);if(!last.stable&&target>duration+.001){target=duration;if(target<2)throw Error('当前末姿无法补时，请添加稳定收尾动作')}state.sequence=seq;state.target=Number(target.toFixed(6));return{state,analysis:analyze(),message:'已优化拍数与时长'+(inserted?'，补入 '+inserted+' 个可靠过渡动作':'，保留动作顺序')}}
+function analyze(){const p=plan();return {plan:{time:p.time,remain:p.remain,hold:p.hold,issues:p.issues.slice(0,1).map(issue=>issue.includes(' → ')?'请调整动作衔接':issue),rows:p.rows.map(r=>({id:r.id,name:r.name,detail:r.detail,beats:r.beats,minBeats:byId.get(r.id).beats,start:r.start,end:r.end}))},firstConflict:sequenceConflicts(state.sequence)[0]?.i??null}}
+function optimize(){if(!state.sequence.length)throw Error('先添加动作，再自动优化');let seq=state.sequence.map(x=>({id:x.id,beats:Math.max(x.beats,byId.get(x.id).beats)})),inserted=0;for(let i=1;i<seq.length;i++){const a=byId.get(seq[i-1].id),b=byId.get(seq[i].id);if(edge(a,b)){const path=bridge(a,b);if(!path)throw Error('无法自动衔接第 '+i+'、'+(i+1)+' 个动作，请更换其中一个动作');seq.splice(i,0,...path.map(d=>({id:d.id,beats:d.beats})));inserted+=path.length;i+=path.length}}if(seq.length>200)throw Error('优化后超过 200 个动作');const duration=seq.reduce((s,x)=>s+x.beats*60/state.bpm,0);if(duration>120)throw Error('当前动作超过 120 秒，请减少动作或提高 BPM');const last=byId.get(seq.at(-1).id);let target=Math.max(2,state.target,duration);if(!last.stable&&target>duration+.001){target=duration;if(target<2)throw Error('当前末姿无法补时，请添加稳定收尾动作')}state.sequence=seq;state.target=Number(target.toFixed(6));return {sequence:state.sequence,target:state.target,message:'已完成自动优化'}}
 function generate(){const p=plan();if(p.issues.length)throw Error('请先处理序列提示，或点击自动优化');if(state.music==='自定义'&&!state.customMusic.trim())throw Error('请输入自定义音乐风格');return {prompt:makePrompt(p),story:p.rows.map(r=>`${r.start.toFixed(2)}–${r.end.toFixed(2)} 秒 · ${r.name}：${r.detail}。机位：${state.camera==='fixed'?'正面全身固定':'全身横向同步跟随'}。`).concat(p.hold?[`${p.time.toFixed(2)}–${state.target.toFixed(2)} 秒 · 稳定保持末姿，保留自然呼吸。`]:[])}}
-function catalog(body){const {query='',style='全部舞种',type='全部类型',readyOnly=true,compatibleOnly=false,page=0}=body,index=body.index??state.sequence.length,replacing=body.replacing??null;if(typeof query!=='string'||query.length>120||!Number.isInteger(page)||page<0||page>100||!Number.isInteger(index)||index<0||index>state.sequence.length||(replacing!==null&&(replacing!==index||index>=state.sequence.length)))throw Error('动作查询参数无效');const q=query.toLowerCase();const items=DATA.filter(d=>(!readyOnly||d.ready)&&(style==='全部舞种'||d.style===style)&&(type==='全部类型'||d.type===type)&&[d.id,d.name,d.style,d.type,d.tags].join(' ').toLowerCase().includes(q)).map(d=>({id:d.id,name:d.name,beats:d.beats,style:d.style,type:d.type,ready:d.ready,blockReason:insertionReason(d,index,replacing)})).filter(d=>!compatibleOnly||!d.blockReason);return {items:items.slice(page*24,(page+1)*24),total:items.length,page,hasMore:(page+1)*24<items.length}}
+function catalog(body){const {query='',style='全部舞种',type='全部类型',page=0}=body,index=body.index??state.sequence.length,replacing=body.replacing??null;if(typeof query!=='string'||query.length>120||!Number.isInteger(page)||page<0||page>100||!Number.isInteger(index)||index<0||index>state.sequence.length||(replacing!==null&&(replacing!==index||index>=state.sequence.length)))throw Error('动作查询参数无效');if(replacing===null&&index!==state.sequence.length)throw Error('只能在序列末尾添加动作');const q=query.toLowerCase();const items=DATA.filter(d=>d.ready&&(style==='全部舞种'||d.style===style)&&(type==='全部类型'||d.type===type)&&[d.id,d.name,d.style,d.type].join(' ').toLowerCase().includes(q)).filter(d=>!insertionReason(d,index,replacing));return {items:items.slice(page*24,(page+1)*24).map(({id,name,beats})=>({id,name,beats})),page,hasMore:(page+1)*24<items.length}}
 return {analyze,optimize,generate,catalog};}
 const windows=new Map(),operationWindows=new Map();
 function response(data,status=200){return new Response(JSON.stringify(data),{status,headers:{'content-type':'application/json; charset=utf-8','cache-control':'no-store','x-content-type-options':'nosniff'}})}
-export default {async fetch(request){const url=new URL(request.url);if(request.method==='GET'&&(url.pathname==='/'||url.pathname==='/index.html'))return new Response(HTML,{headers:{'content-type':'text/html; charset=utf-8','cache-control':'no-store','x-content-type-options':'nosniff','referrer-policy':'strict-origin-when-cross-origin'}});if(!['/api/analyze','/api/optimize','/api/generate','/api/catalog'].includes(url.pathname))return response({error:'Not found'},404);if(request.method!=='POST')return response({error:'Method not allowed'},405);if(request.headers.get('origin')!==url.origin||request.headers.get('x-dance-request')!=='1'||!request.headers.get('content-type')?.startsWith('application/json')||['cross-site','same-site'].includes(request.headers.get('sec-fetch-site')))return response({error:'请求来源无效，请从网站页面操作'},403);const now=Date.now(),ip=request.headers.get('cf-connecting-ip')||'unknown';if(windows.size>5000)for(const [k,v]of windows)if(now-v.start>60000)windows.delete(k);let w=windows.get(ip);if(!w||now-w.start>60000){w={start:now,count:0};windows.set(ip,w)}if(++w.count>120)return response({error:'操作过于频繁，请稍后再试'},429);const bucket=ip+':'+url.pathname;let ow=operationWindows.get(bucket);if(!ow||now-ow.start>60000){ow={start:now,count:0};operationWindows.set(bucket,ow)}if(operationWindows.size>10000)for(const [k,v]of operationWindows)if(now-v.start>60000)operationWindows.delete(k);const limit=url.pathname==='/api/generate'?20:url.pathname==='/api/optimize'?20:80;if(++ow.count>limit)return response({error:'此操作过于频繁，请一分钟后再试'},429);if(Number(request.headers.get('content-length')||0)>65536)return response({error:'项目文件过大'},413);try{const reader=request.body?.getReader();if(!reader)throw Error('请求为空');let chunks=[],size=0;for(;;){const {done,value}=await reader.read();if(done)break;size+=value.byteLength;if(size>65536){await reader.cancel();return response({error:'项目文件过大'},413)}chunks.push(value)}const bytes=new Uint8Array(size);let off=0;for(const c of chunks){bytes.set(c,off);off+=c.byteLength}const body=JSON.parse(new TextDecoder().decode(bytes)),e=engine(body.state);if(url.pathname==='/api/catalog')return response(e.catalog(body));if(url.pathname==='/api/analyze'){const n=body.state.sequence.length,index=body.index??n,replacing=body.replacing??null;if(!Number.isInteger(index)||index<0||index>n||(replacing!==null&&(replacing!==index||index>=n)))throw Error('插入位置无效');return response(e.analyze(index,replacing))}return response(url.pathname==='/api/optimize'?e.optimize():e.generate())}catch(e){return response({error:e instanceof SyntaxError?'项目格式不正确':e.message||'无法处理请求'},400)}}};
+export default {async fetch(request,env={}){const url=new URL(request.url);const denial=await guardRequest(request,url,env);if(denial)return denial;if(request.method==='GET'&&(url.pathname==='/'||url.pathname==='/index.html'))return new Response(HTML,{headers:{'content-type':'text/html; charset=utf-8','cache-control':'no-store','x-content-type-options':'nosniff','referrer-policy':'strict-origin-when-cross-origin'}});if(!['/api/analyze','/api/optimize','/api/generate','/api/catalog'].includes(url.pathname))return response({error:'Not found'},404);if(request.method!=='POST')return response({error:'Method not allowed'},405);if(request.headers.get('origin')!==url.origin||request.headers.get('x-dance-request')!=='1'||!request.headers.get('content-type')?.startsWith('application/json')||['cross-site','same-site'].includes(request.headers.get('sec-fetch-site')))return response({error:'请求来源无效，请从网站页面操作'},403);const now=Date.now(),ip=request.headers.get('cf-connecting-ip')||'unknown';if(windows.size>5000)for(const [k,v]of windows)if(now-v.start>60000)windows.delete(k);let w=windows.get(ip);if(!w||now-w.start>60000){w={start:now,count:0};windows.set(ip,w)}if(++w.count>120)return response({error:'操作过于频繁，请稍后再试'},429);const bucket=ip+':'+url.pathname;let ow=operationWindows.get(bucket);if(!ow||now-ow.start>60000){ow={start:now,count:0};operationWindows.set(bucket,ow)}if(operationWindows.size>10000)for(const [k,v]of operationWindows)if(now-v.start>60000)operationWindows.delete(k);const limit=url.pathname==='/api/generate'?20:url.pathname==='/api/optimize'?20:80;if(++ow.count>limit)return response({error:'此操作过于频繁，请一分钟后再试'},429);if(Number(request.headers.get('content-length')||0)>65536)return response({error:'项目文件过大'},413);try{const reader=request.body?.getReader();if(!reader)throw Error('请求为空');let chunks=[],size=0;for(;;){const {done,value}=await reader.read();if(done)break;size+=value.byteLength;if(size>65536){await reader.cancel();return response({error:'项目文件过大'},413)}chunks.push(value)}const bytes=new Uint8Array(size);let off=0;for(const c of chunks){bytes.set(c,off);off+=c.byteLength}const body=JSON.parse(new TextDecoder().decode(bytes)),e=engine(body.state);if(url.pathname==='/api/catalog')return response(e.catalog(body));if(url.pathname==='/api/analyze'){const n=body.state.sequence.length,index=body.index??n,replacing=body.replacing??null;if(!Number.isInteger(index)||index<0||index>n||(replacing!==null&&(replacing!==index||index>=n)))throw Error('插入位置无效');return response(e.analyze(index,replacing))}return response(url.pathname==='/api/optimize'?e.optimize():e.generate())}catch(e){return response({error:e instanceof SyntaxError?'项目格式不正确':e.message||'无法处理请求'},400)}}};
+
+const productionHost = 'dance.zwh233.top';
+const blockMilliseconds = 60000;
+const hourlyLimits = new Map([['/api/catalog',240],['/api/analyze',240],['/api/optimize',60],['/api/generate',60]]);
+
+export class IpThrottle {
+  constructor(ctx) {
+    this.storage = ctx.storage;
+  }
+
+  async fetch(request) {
+    const now = Date.now();
+    const blocked = this.storage.transactionSync(() => {
+      const sql = this.storage.sql;
+      sql.exec('CREATE TABLE IF NOT EXISTS rate (id INTEGER PRIMARY KEY, hits TEXT, blocked_until INTEGER)');
+      const state = sql.exec('SELECT hits, blocked_until FROM rate WHERE id=1').toArray()[0];
+      if (state?.blocked_until > now) return true;
+      const hits = JSON.parse(state?.hits ?? '[]').filter(time => time > now - 1000);
+      hits.push(now);
+      const exceeded = hits.length > 100;
+      sql.exec('INSERT OR REPLACE INTO rate VALUES (1, ?, ?)', JSON.stringify(exceeded ? [] : hits), exceeded ? now + blockMilliseconds : 0);
+      if (exceeded) return true;
+      const route = new URL(request.url).pathname;
+      const quota = hourlyLimits.get(route);
+      if (!quota) return false;
+      sql.exec('CREATE TABLE IF NOT EXISTS quotas (route TEXT PRIMARY KEY, expires INTEGER, count INTEGER)');
+      const row = sql.exec('SELECT expires, count FROM quotas WHERE route=?',route).toArray()[0];
+      const active = row?.expires > now;
+      const count = active ? row.count : 0;
+      if (count >= quota) return true;
+      sql.exec('INSERT OR REPLACE INTO quotas VALUES (?, ?, ?)',route,active ? row.expires : now+3600000,count+1);
+      return false;
+    });
+    return new Response(null, {status: blocked ? 429 : 204});
+  }
+}
+
+async function guardRequest(request, url, env) {
+  if (env.LOCAL_PREVIEW === '1' && url.hostname === '127.0.0.1' && !request.cf) return null;
+  if (url.hostname !== productionHost) return response({error:'Not found'},404);
+  if (url.protocol === 'http:') {
+    url.protocol = 'https:';
+    return Response.redirect(url,308);
+  }
+
+  const ip = request.headers.get('CF-Connecting-IP');
+  if (!ip || !env.IP_THROTTLE) {
+    return response({error:'服务暂不可用'},503);
+  }
+  const limit = await env.IP_THROTTLE.getByName(ip).fetch('https://rate.internal'+url.pathname);
+  if (limit.status === 429) {
+    return response({error:'请求过于频繁，请稍后重试'},429);
+  }
+  if (limit.status !== 204) return response({error:'服务暂不可用'},503);
+
+  return null;
+}
