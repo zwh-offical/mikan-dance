@@ -25,5 +25,6 @@
       ],
       "tag": "ip-throttle-v1"
     }
-  ]
+  ],
+  "keep_vars": true
 }
