@@ -62,7 +62,7 @@ function blobSave(name,body,type){const u=URL.createObjectURL(new Blob([body],{t
 function saveProject(){blobSave('舞序-project.json',JSON.stringify(state,null,2),'application/json')}
 function downloadPrompt(){if(generated)blobSave('dance-prompt.txt',generated.prompt,'text/plain;charset=utf-8')}
 async function copyPrompt(){if(!generated)return;try{await navigator.clipboard.writeText(generated.prompt);toast('提示词已复制')}catch(e){tab='prompt';renderOutput();$('prompt').select();toast('请使用系统复制快捷键复制选中文本')}}
-$('stats').innerHTML=`<div><strong>${TOTALS.total}</strong>收录动作</div><div><strong>${TOTALS.ready}</strong>可直接编排</div><div><strong>3</strong>舞种覆盖示例</div>`;
+$('stats').innerHTML=`<div><strong>${TOTALS.total}</strong>收录动作</div><div><strong>${TOTALS.ready}</strong>可直接编排</div><div><strong>100</strong>编排模板</div>`;
 $('coverage').innerHTML='<a href="https://www.zwh233.top" target="_blank" rel="noopener">Mikan设计</a> · 本站原创界面、编排工具及自主编写内容 © 2026 Mikan。引用动作资料：LoveRain1997/h3-prompt-journal（Rev.1.11），按 MIT 许可使用，原资料版权归 <a href="https://github.com/LoveRain1997/h3-prompt-journal" target="_blank" rel="noopener">LoveRain1997</a>；下方保留其版权声明及许可全文。另含本站原创编排与已标注来源的外部舞蹈语汇参考。';
 
 let analysis=null,pickerAnalysis=null,operationBusy=false,pickerPage=0,pickerRequest=0,pickerTimer;
