@@ -44,7 +44,8 @@ export default {async fetch(request,env={}){const url=new URL(request.url);const
 
 const productionHost = 'dance.zwh233.top';
 const blockMilliseconds = 60000;
-const hourlyLimits = new Map([['/api/catalog',240],['/api/analyze',240],['/api/optimize',60],['/api/generate',20],['/api/template',20]]);
+const templateBlockMilliseconds = 600000;
+const hourlyLimits = new Map([['/api/catalog',240],['/api/analyze',240],['/api/optimize',60],['/api/generate',20]]);
 
 export class IpThrottle {
   constructor(ctx) {
@@ -54,28 +55,36 @@ export class IpThrottle {
   async fetch(request) {
     if (request.method === 'POST') return this.templateSession(request);
     const now = Date.now();
-    const blocked = this.storage.transactionSync(() => {
+    const status = this.storage.transactionSync(() => {
       const sql = this.storage.sql;
       sql.exec('CREATE TABLE IF NOT EXISTS rate (id INTEGER PRIMARY KEY, hits TEXT, blocked_until INTEGER)');
       const state = sql.exec('SELECT hits, blocked_until FROM rate WHERE id=1').toArray()[0];
-      if (state?.blocked_until > now) return true;
+      if (state?.blocked_until > now) return 429;
       const hits = JSON.parse(state?.hits ?? '[]').filter(time => time > now - 1000);
       hits.push(now);
-      const exceeded = hits.length > 100;
-      sql.exec('INSERT OR REPLACE INTO rate VALUES (1, ?, ?)', JSON.stringify(exceeded ? [] : hits), exceeded ? now + blockMilliseconds : 0);
-      if (exceeded) return true;
       const route = new URL(request.url).pathname;
+      let templateBurst = false;
+      if (route === '/api/template') {
+        const templateState = sql.exec('SELECT hits FROM rate WHERE id=2').toArray()[0];
+        const templateHits = JSON.parse(templateState?.hits ?? '[]').filter(time => time > now - 1000);
+        templateHits.push(now);
+        templateBurst = templateHits.length > 10;
+        sql.exec('INSERT OR REPLACE INTO rate VALUES (2, ?, 0)', JSON.stringify(templateBurst ? [] : templateHits));
+      }
+      const exceeded = hits.length > 100 || templateBurst;
+      sql.exec('INSERT OR REPLACE INTO rate VALUES (1, ?, ?)', JSON.stringify(exceeded ? [] : hits), exceeded ? now + (templateBurst ? templateBlockMilliseconds : blockMilliseconds) : 0);
+      if (exceeded) return 429;
       const quota = hourlyLimits.get(route);
-      if (!quota) return false;
+      if (!quota) return 204;
       sql.exec('CREATE TABLE IF NOT EXISTS quotas (route TEXT PRIMARY KEY, expires INTEGER, count INTEGER)');
       const row = sql.exec('SELECT expires, count FROM quotas WHERE route=?',route).toArray()[0];
       const active = row?.expires > now;
       const count = active ? row.count : 0;
-      if (count >= quota) return true;
+      if (count >= quota) return 429;
       sql.exec('INSERT OR REPLACE INTO quotas VALUES (?, ?, ?)',route,active ? row.expires : now+3600000,count+1);
-      return false;
+      return 204;
     });
-    return new Response(null, {status: blocked ? 429 : 204});
+    return new Response(null, {status});
   }
   async templateSession(request) {
     const {verified,choice,emailVerified}=await request.json();
@@ -143,9 +152,8 @@ async function loadTemplate(request,env,body){
     method:'POST',body:JSON.stringify({verified,choice:body.choice})
   });
   if(result.status===401)return challenge();
-  if(result.status===428)return response({error:'继续加载模板前请验证邮箱',emailVerification:true},428);
-  if(result.status!==204)return response({error:'模板验证暂不可用'},503);
-  const reply=response(template);
+  if(result.status!==204&&result.status!==428)return response({error:'模板验证暂不可用'},503);
+  const reply=result.status===428?response({error:'继续加载模板前请验证邮箱',emailVerification:true},428):response(template);
   if(verified)reply.headers.set('Set-Cookie','__Host-dance-template='+session+'; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age=1800');
   return reply;
 }
