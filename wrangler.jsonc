@@ -1,0 +1,9 @@
+{
+  "name": "mikan-dance",
+  "main": "worker.js",
+  "compatibility_date": "2026-11-12",
+  "workers_dev": true,
+  "routes": [
+    { "pattern": "dance.zwh233.top", "custom_domain": true }
+  ]
+}
