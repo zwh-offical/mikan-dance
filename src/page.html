@@ -978,7 +978,6 @@ dialog[open]::backdrop {
     margin-left: 0;
   }
 }
-.vip-diamond { color: #c28b00; }
 </style>
 </head>
 <body>
@@ -1099,7 +1098,7 @@ dialog[open]::backdrop {
             <select id="camera" onchange="settings()">
               <option value="fixed">全身固定 · 一镜到底</option>
               <option value="follow">全身横向跟随 · 一镜到底</option>
-              <option value="custom">自定义</option></select><label id="customCameraLabel" for="customCamera" hidden>自定义机位</label><textarea id="customCamera" hidden maxlength="120" placeholder="例如：低机位，缓慢推近" oninput="state.customCamera=this.value;invalidate()"></textarea>
+              <option value="custom">自定义</option></select><label id="customCameraLabel" for="customCamera" hidden>自定义机位</label><textarea id="customCamera" hidden maxlength="120" placeholder="例如：低机位，缓慢推近" oninput="state.customCamera=this.value;invalidate();persist()"></textarea>
           </div>
         </div>
       </div>
@@ -1457,12 +1456,10 @@ function hydrate(items){
 }
 
 async function api(path,extra={},next=state){
+  await entryReady;
   const r=await fetch('/api/'+path,{method:'POST',headers:{'content-type':'application/json','x-dance-request':'1'},body:JSON.stringify({state:next,...extra})});
   const data=await r.json();
-  if(r.status===401 && data.siteKey && path!=='template' && !extra.turnstileToken){
-    const turnstileToken=await verifyTemplateVisitor(data.siteKey,'api_usage');
-    return api(path,{...extra,turnstileToken},next);
-  }
+
   if(!r.ok)throw Object.assign(Error(data.error||'服务器暂时不可用'),{siteKey:r.status===401?data.siteKey:null,emailVerification:r.status===428&&data.emailVerification});
   return data;
 }
@@ -1471,10 +1468,12 @@ async function commitState(next,allowConflicts=false,autoTarget=true){
   if(operationBusy)return toast('正在处理，请稍候');
   operationBusy=true;
   const musicBefore={music:state.music,customMusic:state.customMusic};
+  const cameraTextBefore=state.customCamera;
   try{
     const checked=await api('analyze',{autoTarget},next);
     if(!allowConflicts&&checked.firstConflict!==null)return toast('请调整第 '+(checked.firstConflict+1)+' 个动作的衔接');
     if(state.music!==musicBefore.music||state.customMusic!==musicBefore.customMusic)next={...next,music:state.music,customMusic:state.customMusic};
+    if(state.customCamera!==cameraTextBefore)next={...next,customCamera:state.customCamera};
     state={...next,target:checked.target};analysis=checked;changed();return true;
   }catch(e){toast(e.message);return false}
   finally{operationBusy=false}
@@ -1590,7 +1589,7 @@ function renderMoreDemos(){
     for(let i=g.start;i<g.end;i++){
       const num=String(i-g.start+1).padStart(2,'0');
       const fullName=extraDemoNames[i];
-      btns.push(`<button type="button" data-demo="${i}" class="${activeDemoChoice===i?'is-active':''}" title="${esc(fullName)}" onclick="demo(${i},'${esc(fullName)}')">${num}${i-g.start<3?'' : ' <span class="vip-diamond" role="img" aria-label="VIP">◆</span>'}</button>`);
+      btns.push(`<button type="button" data-demo="${i}" class="${activeDemoChoice===i?'is-active':''}" title="${esc(fullName)}" onclick="demo(${i},'${esc(fullName)}')">${num}</button>`);
     }
     return `<div class="more-demos-group"><div class="more-demos-label">${g.label}</div><div class="more-demos-list">${btns.join('')}</div></div>`;
   }).join('');
@@ -1620,14 +1619,7 @@ function setActiveDemo(choice,label){
   }
 }
 
-async function requestTemplate(choice){
-  try{return await api('template',{choice},null)}
-  catch(error){
-    if(!error.siteKey)throw error;
-    const turnstileToken=await verifyTemplateVisitor(error.siteKey);
-    return api('template',{choice,turnstileToken},null);
-  }
-}
+async function requestTemplate(choice){return api('template',{choice},null)}
 
 async function verifyTemplateVisitor(siteKey,action='load_template'){
   if(!window.turnstile)await new Promise((resolve,reject)=>{
@@ -1662,25 +1654,19 @@ async function verifyTemplateVisitor(siteKey,action='load_template'){
 }
 
 async function demo(choice,label){
-  if(typeof choice==='number' && ![0,1,2,33,34,35,65,66,67].includes(choice)){
-    const link=$('contactLink').cloneNode();
-    link.removeAttribute('id');
-    link.textContent='联系管理员';
-    return toast('此项是付费项目，如需使用请',link);
-  }
   if(operationBusy)return toast('正在处理，请稍候');
   operationBusy=true;
   try{
-    const {name,sequence,target}=await requestTemplate(choice);
+    const {name,sequence,target,music,camera}=await requestTemplate(choice);
     operationBusy=false;
-    if(await commitState({...state,sequence,bpm:120,target,camera:'fixed'})){
+    if(await commitState({...state,sequence,bpm:120,target,music,camera})){
+      syncMusic();
       const displayName=name;
       setActiveDemo(choice,displayName);
       toggleMoreDemos(false);
       toast('已加载'+displayName+'模板示例');
     }
   }catch(e){
-    if(e.emailVerification){location.assign('/verify-template-email');return}
     toast(e.message);
   }finally{operationBusy=false}
 }
@@ -1709,7 +1695,7 @@ async function importProject(e){
     if(!f)return;
     if(f.size>65536)throw Error('项目文件过大');
     const next=validate(JSON.parse(await f.text()));
-    if(await commitState(next,true)){
+    if(await commitState(next,true,false)){
       syncMusic();
       toast(analysis.firstConflict!==null?'项目已导入，存在冲突，请自动优化或更换动作':'项目已导入');
     }
@@ -1720,7 +1706,23 @@ async function importProject(e){
 syncMusic();invalidate();renderSequence();
 go(['studio','multi'].includes(location.hash.slice(1))?location.hash.slice(1):'home');
 operationBusy=true;
-api('analyze').then(result=>{analysis=result;hydrate(result.plan.rows);renderSequence()})
+const entryReady = (async ()=>{
+  const check = await fetch('/entry-check').then(r=>r.json());
+  if(check.verified)return;
+  if(!check.siteKey)throw Error(check.error||'人机验证暂不可用');
+  for(;;){
+    try {
+      const token=await verifyTemplateVisitor(check.siteKey,'site_entry');
+      const result=await fetch('/entry-check',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token})}).then(r=>r.json());
+      if(result.verified)return;
+      toast(result.error||'验证失败，请重试');
+    }catch(error){
+      toast(error.message);
+      throw error;
+    }
+  }
+})();
+entryReady.then(()=>api('analyze')).then(result=>{analysis=result;hydrate(result.plan.rows);renderSequence()})
   .catch(e=>{toast('无法连接服务器：'+e.message);$('check').textContent='服务器连接失败，已保留本地序列，请刷新重试'})
   .finally(()=>{operationBusy=false});
 
