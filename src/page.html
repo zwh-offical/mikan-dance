@@ -1065,12 +1065,13 @@ dialog[open]::backdrop {
       <div class="section-head">
         <span class="section-label">时间轴与动作序列</span>
         <div class="actions">
-          <button onclick="optimize()"><span aria-hidden="true">✦</span> 自动优化</button>
+          <button onclick="optimize()" aria-describedby="optimizeHint"><span aria-hidden="true">✦</span> 自动优化</button>
           <button class="ghost" onclick="clearSequence()">清空</button>
         </div>
       </div>
 
       <div class="timeline-wrap">
+        <p class="muted" id="optimizeHint">尝试修复衔接、补足拍数，并在缺少收尾时随机补一个能接上的收尾动作。</p>
         <div class="timeline" id="timeline"></div>
       </div>
 
@@ -1091,14 +1092,14 @@ dialog[open]::backdrop {
           </div>
           <div class="field">
             <label for="target">目标秒数</label>
-            <input id="target" type="number" min="2" max="120" step="0.25" value="8" onchange="settings()">
+            <input id="target" type="number" min="2" max="120" step="0.01" value="8" onchange="settings()">
           </div>
           <div class="field full">
             <label for="camera">机位</label>
             <select id="camera" onchange="settings()">
               <option value="fixed">全身固定 · 一镜到底</option>
               <option value="follow">全身横向跟随 · 一镜到底</option>
-            </select>
+              <option value="custom">自定义</option></select><label id="customCameraLabel" for="customCamera" hidden>自定义机位</label><textarea id="customCamera" hidden maxlength="120" placeholder="例如：低机位，缓慢推近" oninput="state.customCamera=this.value;invalidate()"></textarea>
           </div>
         </div>
       </div>
@@ -1122,7 +1123,7 @@ dialog[open]::backdrop {
         <div id="customMusicWrap" class="hidden">
           <div class="field">
             <label for="customMusic">自定义描述</label>
-            <textarea id="customMusic" placeholder="尽量使用英语输入音乐风格、乐器或氛围，内容会原样写入提示词…" oninput="customMusicChange()"></textarea>
+            <textarea id="customMusic" maxlength="120" placeholder="输入音乐风格、乐器或氛围，系统会匹配音乐分类…" oninput="customMusicChange()"></textarea>
           </div>
           <p class="muted" style="margin:6px 0 0">保留原文、换行与标点，不翻译或改写。</p>
         </div>
@@ -1166,15 +1167,15 @@ dialog[open]::backdrop {
     <button class="ghost" onclick="closePicker()" aria-label="关闭选择器">×</button>
   </div>
   <div class="modal-filters">
-    <input id="pickerSearch" placeholder="搜索动作名称、编号、标签…" oninput="queuePicker()">
-    <select id="pickerStyle" onchange="pickerPage=0;renderPicker()">
+    <input id="pickerSearch" placeholder="搜索动作名称或编号…" oninput="queuePicker()">
+    <select id="pickerStyle" onchange="renderPicker()">
       <option>全部舞种</option>
       <option>宅舞</option>
       <option>K-pop</option>
       <option>古风</option>
       <option>通用</option>
     </select>
-    <select id="pickerType" onchange="pickerPage=0;renderPicker()">
+    <select id="pickerType" onchange="renderPicker()">
       <option>全部类型</option>
       <option>起势</option>
       <option>舞步</option>
@@ -1185,7 +1186,6 @@ dialog[open]::backdrop {
     </select>
   </div>
   <div id="pickerList" class="cards"></div>
-  <div id="pickerNav" class="modal-foot"></div>
 </dialog>
 
 <input id="file" type="file" accept=".json,application/json" hidden onchange="importProject(event)">
@@ -1244,7 +1244,7 @@ function validate(s){
     if((typeof x.id!=='string'||!/^[A-Z]\d{1,4}$/.test(x.id))||!Number.isFinite(x.beats)||x.beats<.5||x.beats>64||x.beats*2%1)
       throw Error('包含未知动作或不合法拍数');
   const music=['明亮流行','K-pop 舞曲','日系电子流行','古风国乐','嘻哈律动','轻柔氛围','自定义'].includes(s.music)?s.music:'明亮流行';
-  return {version:2,sequence:s.sequence.map(x=>({id:x.id,beats:x.beats})),bpm:s.bpm,target:s.target,camera:s.camera==='follow'?'follow':'fixed',music,customMusic:typeof s.customMusic==='string'?s.customMusic:''};
+  return {version:2,sequence:s.sequence.map(x=>({id:x.id,beats:x.beats})),bpm:s.bpm,target:s.target,camera:['follow','custom'].includes(s.camera)?s.camera:'fixed',customCamera:typeof s.customCamera==='string'?s.customCamera.slice(0,120):'',music,customMusic:typeof s.customMusic==='string'?s.customMusic:''};
 }
 
 function persist(){
@@ -1293,8 +1293,9 @@ function changed(){
   renderSequence();
 }
 
-function actionCard(d,reason,mode){
-  return `<article class="card"><div><span class="code">${esc(d.id)}</span><h3>${esc(d.name)}</h3><div class="muted">${d.beats?d.beats+' 拍':'拍数待核对'}</div>${reason?`<div class="conflict">${esc(reason)}</div>`:''}</div><div><button ${reason?'disabled':''} title="${esc(reason||'添加动作')}" onclick="${mode==='picker'?'pick':'add'}('${d.id}')" aria-label="添加 ${esc(d.name)}">＋ 添加</button></div></article>`;
+function actionCard(d,reason){
+
+  return `<article class="card"><div><h3>${esc(d.name)}</h3></div><div><button ${reason?'disabled':''} onclick="pick('${esc(d.id)}')" aria-label="添加 ${esc(d.name)}">＋ 添加</button></div></article>`;
 }
 
 function closePicker(){
@@ -1379,6 +1380,8 @@ function sequenceConflicts(){
 
 function renderSequence(){
   for(const k of ['bpm','target','camera'])$(k).value=state[k];
+  $('customCameraLabel').hidden=$('customCamera').hidden=state.camera!=='custom';
+  $('customCamera').value=state.customCamera??'';;
   const p=plan(),conflicts=sequenceConflicts(state.sequence);
   $('sequence').innerHTML=p.rows.map((r,i)=>`
     <article class="tile ${conflicts.some(c=>c.i===i)?'invalid':''}" draggable="true" ondragstart="dragStart(event,${i})" ondragover="dragOverTile(event)" ondragleave="dragLeaveTile(event)" ondragend="dragEndTile(event)" ondrop="dropAction(event,${i})">
@@ -1387,7 +1390,6 @@ function renderSequence(){
         <h3>${esc(r.name)}</h3>
         <div class="tile-sub">
           <span class="mono">${r.start.toFixed(2)}–${r.end.toFixed(2)}s</span>
-          ${r.summary?`<span>${esc(r.summary)}</span>`:''}
         </div>
       </div>
       <label class="tile-beats">
@@ -1445,7 +1447,7 @@ async function copyPrompt(){
 $('stats').innerHTML=`<div><strong>${TOTALS.total}</strong>收录动作</div><div><strong>${TOTALS.ready}</strong>可直接编排</div><div><strong>100</strong>编排模板</div>`;
 $('coverage').innerHTML='<a href="https://www.zwh233.top" target="_blank" rel="noopener">Mikan设计</a> · 本站原创界面、编排工具及自主编写内容 © 2026 Mikan。引用动作资料：LoveRain1997/h3-prompt-journal（Rev.1.11），按 MIT 许可使用，原资料版权归 <a href="https://github.com/LoveRain1997/h3-prompt-journal" target="_blank" rel="noopener">LoveRain1997</a>；下方保留其版权声明及许可全文。另含本站原创编排与已标注来源的外部舞蹈语汇参考。';
 
-let analysis=null,pickerAnalysis=null,operationBusy=false,pickerPage=0,pickerRequest=0,pickerTimer;
+let analysis=null,pickerAnalysis=null,operationBusy=false,pickerRequest=0,pickerTimer;
 
 function hydrate(items){
   for(const d of items){
@@ -1457,19 +1459,23 @@ function hydrate(items){
 async function api(path,extra={},next=state){
   const r=await fetch('/api/'+path,{method:'POST',headers:{'content-type':'application/json','x-dance-request':'1'},body:JSON.stringify({state:next,...extra})});
   const data=await r.json();
+  if(r.status===401 && data.siteKey && path!=='template' && !extra.turnstileToken){
+    const turnstileToken=await verifyTemplateVisitor(data.siteKey,'api_usage');
+    return api(path,{...extra,turnstileToken},next);
+  }
   if(!r.ok)throw Object.assign(Error(data.error||'服务器暂时不可用'),{siteKey:r.status===401?data.siteKey:null,emailVerification:r.status===428&&data.emailVerification});
   return data;
 }
 
-async function commitState(next,allowConflicts=false){
+async function commitState(next,allowConflicts=false,autoTarget=true){
   if(operationBusy)return toast('正在处理，请稍候');
   operationBusy=true;
   const musicBefore={music:state.music,customMusic:state.customMusic};
   try{
-    const checked=await api('analyze',{},next);
+    const checked=await api('analyze',{autoTarget},next);
     if(!allowConflicts&&checked.firstConflict!==null)return toast('请调整第 '+(checked.firstConflict+1)+' 个动作的衔接');
     if(state.music!==musicBefore.music||state.customMusic!==musicBefore.customMusic)next={...next,music:state.music,customMusic:state.customMusic};
-    state=next;analysis=checked;changed();return true;
+    state={...next,target:checked.target};analysis=checked;changed();return true;
   }catch(e){toast(e.message);return false}
   finally{operationBusy=false}
 }
@@ -1485,7 +1491,7 @@ async function openPicker(index,replacing=false){
   replaceIndex=replacing?index:null;
   focusBeforePicker=document.activeElement;
   pickerAnalysis=null;
-  pickerPage=0;
+  
   $('pickerSearch').value='';
   $('pickerStyle').value='全部舞种';
   $('pickerType').value='全部类型';
@@ -1531,7 +1537,7 @@ async function settings(){
     toast('BPM 40–220，时长 2–120 秒');
     return renderSequence();
   }
-  if(!await commitState({...state,bpm:b,target:t,camera:$('camera').value}))renderSequence();
+  if(!await commitState({...state,bpm:b,target:t,camera:$('camera').value},false,b!==state.bpm))renderSequence();
 }
 
 async function optimize(){
@@ -1539,10 +1545,18 @@ async function optimize(){
   operationBusy=true;
   try{
     const result=await api('optimize');
+    const added=result.sequence.length-state.sequence.length-Number(result.endingAdded);
+    const beatsChanged=!added&&!result.endingAdded&&result.sequence.some((action,index)=>action.beats!==state.sequence[index].beats);
     const next={...state,sequence:result.sequence,target:result.target};
-    const checked=await api('analyze',{},next);
-    state={...next,music:state.music,customMusic:state.customMusic};
-    analysis=checked;changed();toast(result.message);
+    const checked=await api('analyze',{autoTarget:true},next);
+    state={...next,target:checked.target,music:state.music,customMusic:state.customMusic};
+    analysis=checked;changed();
+    const updates=[];
+    if(added>0)updates.push(`已插入 ${added} 个过渡动作`);
+    if(result.endingAdded)updates.push('已补上收尾动作');
+    if(result.endingMissing)updates.push('未能自动添加收尾，请手动选择');
+    if(beatsChanged)updates.push('已补足动作拍数');
+    toast(updates.join('，')||'动作和拍数无需调整');
   }catch(e){toast(e.message)}
   finally{operationBusy=false}
 }
@@ -1615,7 +1629,7 @@ async function requestTemplate(choice){
   }
 }
 
-async function verifyTemplateVisitor(siteKey){
+async function verifyTemplateVisitor(siteKey,action='load_template'){
   if(!window.turnstile)await new Promise((resolve,reject)=>{
     const script=document.createElement('script');
     script.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
@@ -1639,7 +1653,7 @@ async function verifyTemplateVisitor(siteKey){
       const fail=()=>reject(Error('安全验证未完成，请重试'));
       dialog.addEventListener('cancel',fail,{once:true});
       cancel.onclick=fail;
-      widget=turnstile.render(content,{sitekey:siteKey,action:'load_template',callback:resolve,'error-callback':fail,'expired-callback':fail});
+      widget=turnstile.render(content,{sitekey:siteKey,action,callback:resolve,'error-callback':fail,'expired-callback':fail});
     });
   }finally{
     if(widget!==undefined)turnstile.remove(widget);
@@ -1672,6 +1686,7 @@ async function demo(choice,label){
 }
 
 async function generatePrompt(){
+  if(state.camera==='custom'&&!state.customCamera?.trim()){toast('请输入自定义机位');$('customCamera').focus();return}
   if(operationBusy)return toast('正在处理，请稍候');
   if(state.music==='自定义'&&!state.customMusic.trim()){toast('请输入自定义音乐风格');$('customMusic').focus();return}
   operationBusy=true;
@@ -1709,28 +1724,22 @@ api('analyze').then(result=>{analysis=result;hydrate(result.plan.rows);renderSeq
   .catch(e=>{toast('无法连接服务器：'+e.message);$('check').textContent='服务器连接失败，已保留本地序列，请刷新重试'})
   .finally(()=>{operationBusy=false});
 
-function queuePicker(){clearTimeout(pickerTimer);pickerTimer=setTimeout(()=>{pickerPage=0;renderPicker()},250)}
+function queuePicker(){clearTimeout(pickerTimer);pickerTimer=setTimeout(()=>{renderPicker()},250)}
 async function renderPicker(){
   const request=++pickerRequest;
   pickerAnalysis={candidates:{}};
+  const query=$('pickerSearch').value.trim();
   $('pickerList').innerHTML='<p class="muted" style="padding:16px 0">正在加载可衔接动作…</p>';
-  $('pickerNav').innerHTML='';
   try{
-    const result=await api('catalog',{query:$('pickerSearch').value,style:$('pickerStyle').value,type:$('pickerType').value,page:pickerPage,index:pickerIndex,replacing:replaceIndex});
+    const result=await api('catalog',{query,style:$('pickerStyle').value,type:$('pickerType').value,index:pickerIndex,replacing:replaceIndex});
     if(request!==pickerRequest)return;
     hydrate(result.items);
-    pickerAnalysis={candidates:Object.fromEntries(result.items.map(d=>[d.id,'']))};
-    $('pickerList').innerHTML=result.items.length?result.items.map(d=>actionCard(d,'','picker')).join(''):'<p class="muted" style="padding:16px 0">没有可衔接动作。请调整搜索条件或更换相邻动作。</p>';
-    $('pickerNav').innerHTML=pager('picker',result);
+    pickerAnalysis={candidates:Object.fromEntries(result.items.map(d=>[d.id,d.compatible?'':'不可衔接']))};
+    const compatibleItems=result.items.filter(d=>d.compatible);
+    $('pickerList').innerHTML=compatibleItems.length?compatibleItems.map(d=>actionCard(d)).join(''):'<p class="muted" style="padding:16px 0">没有可添加的动作。请调整搜索条件或更换相邻动作。</p>';
   }catch(e){
     if(request===pickerRequest)$('pickerList').textContent='加载失败：'+e.message;
   }
-}
-function pager(where,result){
-  return `<button onclick="pageCatalog('${where}',-1)" ${result.page===0?'disabled':''}>上一页</button><span class="muted">第 ${result.page+1} 页</span><button onclick="pageCatalog('${where}',1)" ${!result.hasMore?'disabled':''}>下一页</button>`;
-}
-function pageCatalog(where,delta){
-  if(where==='picker'){pickerPage=Math.max(0,pickerPage+delta);renderPicker()}
 }
 </script>
 </body>
