@@ -1091,7 +1091,7 @@ dialog[open]::backdrop {
           </div>
           <div class="field">
             <label for="target">目标秒数</label>
-            <input id="target" type="number" min="2" max="120" step="0.01" value="8" onchange="settings()">
+            <input id="target" type="number" step="any" value="0" readonly>
           </div>
           <div class="field full">
             <label for="camera">机位</label>
@@ -1237,7 +1237,7 @@ let state={version:2,sequence:[],bpm:120,target:8,camera:'fixed',music:'明亮�
     focusBeforePicker=null;
 
 function validate(s){
-  if(!s||!Array.isArray(s.sequence)||s.sequence.length>200||!Number.isFinite(s.bpm)||s.bpm<40||s.bpm>220||!Number.isFinite(s.target)||s.target<2||s.target>120)
+  if(!s||!Array.isArray(s.sequence)||s.sequence.length>200||!Number.isFinite(s.bpm)||s.bpm<40||s.bpm>220||!Number.isFinite(s.target)||s.target<0||s.target>120)
     throw Error('项目参数不合法');
   for(const x of s.sequence)
     if((typeof x.id!=='string'||!/^[A-Z]\d{1,4}$/.test(x.id))||!Number.isFinite(x.beats)||x.beats<.5||x.beats>64||x.beats*2%1)
@@ -1378,7 +1378,7 @@ function sequenceConflicts(){
 }
 
 function renderSequence(){
-  for(const k of ['bpm','target','camera'])$(k).value=state[k];
+  for(const k of ['bpm','target','camera'])$(k).value=k==='target'?state.target.toFixed(2):state[k];
   $('customCameraLabel').hidden=$('customCamera').hidden=state.camera!=='custom';
   $('customCamera').value=state.customCamera??'';;
   const p=plan(),conflicts=sequenceConflicts(state.sequence);
@@ -1532,11 +1532,11 @@ async function beats(i,v){
 
 async function settings(){
   const b=Number($('bpm').value),t=Number($('target').value);
-  if(b<40||b>220||t<2||t>120||!Number.isFinite(b+t)){
-    toast('BPM 40–220，时长 2–120 秒');
+  if(b<40||b>220||t<0||!Number.isFinite(b+t)){
+    toast('BPM 40–220');
     return renderSequence();
   }
-  if(!await commitState({...state,bpm:b,target:t,camera:$('camera').value},false,b!==state.bpm))renderSequence();
+  if(!await commitState({...state,bpm:b,target:t,camera:$('camera').value}))renderSequence();
 }
 
 async function optimize(){
@@ -1655,7 +1655,7 @@ async function demo(choice,label){
   try{
     const {name,sequence,target,bpm,music,camera}=await requestTemplate(choice);
     operationBusy=false;
-    if(await commitState({...state,sequence,bpm,target,music,camera},false,false)){
+    if(await commitState({...state,sequence,bpm,target,music,camera})){
       syncMusic();
       const displayName=name;
       setActiveDemo(choice,displayName);
@@ -1691,7 +1691,7 @@ async function importProject(e){
     if(!f)return;
     if(f.size>65536)throw Error('项目文件过大');
     const next=validate(JSON.parse(await f.text()));
-    if(await commitState(next,true,false)){
+    if(await commitState(next,true)){
       syncMusic();
       toast(analysis.firstConflict!==null?'项目已导入，存在冲突，请自动优化或更换动作':'项目已导入');
     }
@@ -1718,7 +1718,7 @@ const entryReady = (async ()=>{
     }
   }
 })();
-entryReady.then(()=>api('analyze')).then(result=>{analysis=result;hydrate(result.plan.rows);renderSequence()})
+entryReady.then(()=>api('analyze',{autoTarget:true})).then(result=>{state.target=result.target;persist();analysis=result;hydrate(result.plan.rows);renderSequence()})
   .catch(e=>{toast('无法连接服务器：'+e.message);$('check').textContent='服务器连接失败，已保留本地序列，请刷新重试'})
   .finally(()=>{operationBusy=false});
 
