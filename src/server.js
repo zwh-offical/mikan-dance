@@ -1,23 +1,22 @@
-const DEMOS={"宅舞": ["S001", "S002", "S003", "S004", "S005", "S006"], "K-pop": ["S007", "S008", "S009", "S010", "S011", "S012"], "古风": ["S013", "S014", "S015", "S016", "S017", "S018"]};
-const extraDemos=Array.from({length:97},(_,index)=>{
-  const group=index<33?0:index<65?1:2;
-  const variant=index-[0,33,65][group];
-  const style=['宅舞','K-pop','古风'][group];
-  const start=[0,6,11][group], width=[6,5,5][group];
-  const sequence=Array.from({length:4},(_,step)=>{
-    const foot=(variant+step*[1,3,5][group])%22;
-    const gesture=start+(Math.floor(variant/22)+step)%width;
-    return {id:'S'+String(19+foot*16+gesture).padStart(3,'0'),beats:4};
-  });
-  return {name:style+' · '+String(variant+1).padStart(2,'0'),sequence};
-});
+const freeTemplates = new Map([
+  [0, ['宅舞 · 比心问候', 'S001 S019 S036 S005 S006']],
+  [1, ['宅舞 · 轻弹猫步', 'S001 S166 S053 S004 S003 S006']],
+  [2, ['宅舞 · 踮脚定点', 'S001 S002 S259 S006']],
+  [33, ['K-pop · 推掌重拍', 'S007 S025 S044 S009 S012']],
+  [34, ['K-pop · 退步滚拳', 'S007 S008 S235 S010 S011 S012']],
+  [35, ['K-pop · 斜击收束', 'S007 S092 S010 S012']],
+  [65, ['古风 · 展袖归中', 'S013 S030 S047 S016 S018']],
+  [66, ['古风 · 翻掌回身', 'S013 S014 S080 S017 S016 S018']],
+  [67, ['古风 · 拢袖收势', 'S013 S159 S287 S018']],
+]);
 
-function getTemplate(choice){
-  if(Number.isInteger(choice)&&choice>=0&&choice<extraDemos.length)return extraDemos[choice];
-  if(typeof choice==='string'&&Object.hasOwn(DEMOS,choice)){
-    return {name:choice,sequence:DEMOS[choice].map(id=>({id,beats:2}))};
-  }
-  throw Error('请选择有效模板');
+function getTemplate(choice) {
+  const preset = freeTemplates.get(choice);
+  if (!preset) return null;
+  const [name, ids] = preset;
+  const sequence = ids.split(' ').map(id => ({id, beats:byId.get(id).beats}));
+  const target = sequence.reduce((seconds, action) => seconds + action.beats / 2, 0);
+  return {name, sequence, target};
 }
 const byId=new Map(DATA.map(d=>[d.id,d]));
 const MUSIC_PRESETS={'明亮流行':'Bright pop music with a clear rhythmic pulse.','K-pop 舞曲':'K-pop dance production with punchy drums and crisp electronic accents.','日系电子流行':'Japanese electronic pop with playful synth melodies.','古风国乐':'Chinese-inspired instrumental music with plucked strings and flowing melodic phrases.','嘻哈律动':'Hip-hop instrumental with a grounded groove and clear kick and snare.','轻柔氛围':'Soft atmospheric instrumental with a gentle, steady pulse.'};
@@ -131,7 +130,10 @@ async function guardRequest(request, url, env) {
 }
 
 async function loadTemplate(request,env,body){
-  const template=getTemplate(body.choice);
+  const aliases = new Map([['宅舞', 0], ['K-pop', 33], ['古风', 65]]);
+  const choice = aliases.get(body.choice) ?? body.choice;
+  const template = getTemplate(choice);
+  if (!template) return response({error:'此项是付费项目，如需使用请联系管理员'},403);
   if(env.LOCAL_PREVIEW==='1' && new URL(request.url).hostname==='127.0.0.1')return response(template);
   if(!env.TURNSTILE_SITE_KEY||!env.TURNSTILE_SECRET)return response({error:'模板验证暂不可用'},503);
   const challenge=()=>response({error:'请完成安全验证',siteKey:env.TURNSTILE_SITE_KEY},401);
@@ -149,7 +151,7 @@ async function loadTemplate(request,env,body){
   }
   if(!session)return challenge();
   const result=await env.IP_THROTTLE.getByName('template:'+session).fetch('https://rate.internal/template',{
-    method:'POST',body:JSON.stringify({verified,choice:body.choice})
+    method:'POST',body:JSON.stringify({verified,choice})
   });
   if(result.status===401)return challenge();
   if(result.status!==204&&result.status!==428)return response({error:'模板验证暂不可用'},503);

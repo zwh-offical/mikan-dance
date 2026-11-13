@@ -1,14 +1,1203 @@
-<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>舞序 · Dance Sequence Studio</title><style>
-:root{--bg:#101310;--panel:#1a1e19;--line:#343b31;--ink:#edf0e4;--muted:#a5af9e;--lime:#d4f59a}*{box-sizing:border-box}body{margin:0;min-height:100dvh;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);font:14px/1.65 system-ui,sans-serif}button,input,select,textarea{font:inherit}button{cursor:pointer;border:1px solid var(--line);border-radius:7px;background:transparent;color:var(--ink);padding:9px 14px}button:hover{border-color:var(--lime);color:var(--lime)}button.primary{background:var(--lime);color:#182014;border-color:var(--lime);font-weight:650}button:disabled{opacity:.35;cursor:not-allowed}input,select,textarea{color:var(--ink);background:#11150f;border:1px solid var(--line);border-radius:6px;padding:9px;max-width:100%}header{height:76px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 4vw}header.subpage .logo small{display:inline-block}.logo{font-size:24px;font-weight:750;letter-spacing:3px}.logo small{font:10px monospace;letter-spacing:2px;color:var(--muted);margin-left:14px}.pill{font-size:11px;color:var(--lime);border:1px solid #4f613d;padding:4px 10px;border-radius:20px}.landing{max-width:1100px;margin:70px auto;padding:0 24px}.eyebrow{font:11px monospace;color:var(--lime);letter-spacing:3px}h1{font-size:clamp(40px,6vw,76px);line-height:1.2;font-weight:550;letter-spacing:-2px;margin:26px 0}p{color:var(--muted)}.entrances{display:grid;grid-template-columns:1.4fr 1fr;gap:20px;margin-top:45px}.entry{position:relative;text-align:left;min-height:220px;padding:30px;background:var(--panel);overflow:hidden}.entry h2{font-size:28px;margin:22px 0 8px}.entry:first-child{border-color:#718852}.entry .arrow{position:absolute;right:28px;bottom:28px;font-size:32px;color:var(--lime)}.orb{position:absolute;width:180px;height:180px;right:60px;top:15px;border:1px solid #607448;border-radius:50%;transform:rotate(-25deg) scaleX(.55);box-shadow:28px 0 0 -1px #1a1e19,29px 0 #607448,56px 0 0 -1px #1a1e19,57px 0 #607448;opacity:.4}.toolbar{padding:24px 3vw;display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap}.toolbar h2{margin:0;font-size:25px}.muted{color:var(--muted);font-size:12px}.layout{display:grid;grid-template-columns:1fr;max-width:1180px;margin:auto;gap:20px;padding:0 3vw 35px}.panel{border:1px solid var(--line);border-radius:10px;background:var(--panel);overflow:hidden}.panelhead{padding:20px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}.filters{padding:16px 20px;display:flex;gap:8px;flex-wrap:wrap}.filters input{width:100%}.cards{max-height:480px;overflow:auto;padding:0 20px 20px;display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:0 24px}.card{padding:17px 0;border-bottom:1px solid var(--line);display:grid;grid-template-columns:1fr auto;gap:8px}.card h3{font-size:15px;margin:3px 0 5px}.code{font:11px monospace;color:var(--lime)}.tag{font-size:10px;color:var(--muted);padding:2px 6px;background:#2b3227;border-radius:3px}details{font-size:12px;color:var(--muted)}details p{margin:5px 0}a{color:var(--lime)}.sequence{padding:20px;min-height:180px}.empty{padding:35px 15px;text-align:center;border:1px dashed #46513d;border-radius:6px;color:var(--muted)}.seqrow{display:grid;grid-template-columns:30px 1fr auto;gap:10px;padding:13px 0;border-bottom:1px solid var(--line);align-items:center}.seqrow button{padding:3px 7px}.seqrow input{width:65px;padding:3px}.num{font:20px monospace;color:#69785b}.timeline{display:flex;gap:3px;height:40px;margin:15px 20px}.block{min-width:2px;background:#576d3b;border-radius:3px;padding:8px 4px;overflow:hidden;font-size:10px;white-space:nowrap}.block{text-overflow:ellipsis}@media(max-width:600px){.timeline-name{display:none}}.block:nth-child(2n){background:#3a4c2e}.block.hold{background:#555343}.settings{padding:0 20px 15px}.settings label{display:inline-flex;gap:6px;align-items:center;margin:8px 10px 0 0}.settings input{width:80px}.check{margin:0 20px;border-radius:6px;padding:15px 20px;background:#20291a}.check.bad{background:#382c20;color:#f2cb98}.output{padding:20px;border-top:1px solid var(--line)}textarea{width:100%;height:200px;resize:vertical;font:12px/1.7 monospace;margin-top:14px}.actions{display:flex;gap:8px;flex-wrap:wrap}.story{font-size:12px;max-height:150px;overflow:auto;margin-bottom:15px}.footer{margin-top:auto;text-align:center;overflow-wrap:anywhere;padding:20px 3vw;border-top:1px solid var(--line);font-size:11px;color:var(--muted)}.toast{position:fixed;bottom:25px;left:50%;transform:translateX(-50%);background:var(--lime);color:#182014;padding:12px 24px;border-radius:8px;z-index:10}.hidden{display:none!important}.stats{display:flex;gap:35px;margin-top:35px;color:var(--muted);font-size:12px}.stats strong{display:block;font:28px monospace;color:var(--ink)}@media(max-width:850px){.layout,.entrances{grid-template-columns:1fr}.cards{height:420px}.logo small{display:none}.landing{margin-top:40px}.layout{padding:0 14px 25px}.toolbar{padding:20px 14px}header{padding:0 20px}.seqrow{grid-template-columns:25px 1fr}.seqrow>div:last-child{grid-column:2}.orb{right:35px}}
-.sequence{display:grid;gap:8px;min-height:0}.tile{display:flex;align-items:center;flex-wrap:wrap;gap:12px;border:1px solid var(--line);border-radius:8px;padding:16px;background:#20251c}.tile h3{font-size:15px;margin:0;flex:1 1 160px}.tile .actions{margin-left:auto}.tile button{padding:3px 8px}.tile .remove-action{width:88px;height:44px;font-size:22px;line-height:1}.action-detail{flex:0 0 100%;margin:0;font-size:12px}.tile input{width:60px;padding:3px}.tile.invalid{border-color:#b68a53}.addtile{min-height:36px;border:1px dashed #61784c;color:var(--lime);display:flex;align-items:center;justify-content:center;gap:6px}.addtile b{font-size:18px;line-height:1;font-weight:300}.musicbody{padding:20px;display:grid;gap:12px}.musicbody>select{max-width:340px}#customMusic{height:100px;font-family:inherit}dialog{background:var(--panel);color:var(--ink);border:1px solid #65794e;border-radius:12px;width:min(900px,94vw);padding:0;max-height:85vh}dialog::backdrop{background:#000b;backdrop-filter:blur(5px)}html:has(#picker[open]){overflow:hidden}#picker[open]{display:flex;flex-direction:column;overflow:hidden}#picker .panelhead,#picker .filters,#pickerNav{flex:none}#picker .cards{min-height:0;height:auto;max-height:none;overflow-y:auto;overscroll-behavior:contain}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--lime);outline-offset:3px}.conflict{font-size:11px;color:#d4ad7c}.dragging{opacity:.45}#generated{border-top:0}.footer details{max-width:1000px;margin-inline:auto}.footer pre{text-align:left} @media(max-width:600px){.cards{grid-template-columns:1fr}.panelhead{gap:10px;flex-wrap:wrap}.toolbar .actions{width:100%}}@media(max-width:600px){.desktop-demo{display:none}}</style><header><button id="exitStudio" class="hidden" onclick="go('home')">退出</button><div class="logo">舞序<small>DANCE SEQUENCE STUDIO</small></div><div id="homeNav"><button onclick="go('home')">首页</button></div></header>
-<main id="home" class="landing"><div class="eyebrow">FROM MOVEMENT TO PROMPT</div><h1>把动作连成舞。<br><span style="color:var(--lime)">让灵感踩上节拍。</span></h1><p>按顺序挑选舞蹈动作，自动生成时间轴、中文分镜与英文提示词。<br>从第一拍到最后一个定格，在同一张工作台完成。</p><div class="entrances"><button class="entry" onclick="go('studio')"><div class="orb"></div><span class="eyebrow">01 / SOLO</span><h2>单人编排</h2><p>打开动作库，开始你的下一段舞。</p><span class="arrow">↗</span></button><button class="entry" onclick="go('multi')"><span class="eyebrow">02 / ENSEMBLE</span><h2>多人编排</h2><p>更多舞者，更多可能。敬请期待。</p><span class="arrow">↗</span></button></div><div class="stats" id="stats"></div></main>
-<main id="multi" class="landing hidden"><div class="eyebrow">ENSEMBLE · COMING SOON</div><h1>好戏，还在排练。</h1><p>多人编排 · 敬请期待</p><button class="primary" onclick="go('home')">返回首页</button></main>
-<main id="studio" class="hidden"><div class="toolbar"><div><span class="eyebrow">SOLO WORKSPACE</span><h2>单人编排 <span class="muted"> / 选动作，余下交给舞序</span></h2></div><div class="actions"><button onclick="document.getElementById('file').click()">导入项目</button><button onclick="saveProject()">导出 JSON</button></div></div>
-<div class="layout"><section class="panel"><div class="panelhead"><div><strong>01 / 我的动作序列</strong><div class="muted">点击加号添加动作 · 拖动卡片排序</div></div><div class="actions"><button onclick="optimize()">✦ 自动优化</button><button onclick="clearSequence()">清空</button></div></div><div class="filters"><span class="muted">模板示例</span><button onclick="demo('宅舞')">宅舞</button><button onclick="demo('K-pop')">K-pop</button><button onclick="demo('古风')">古风</button><button class="desktop-demo" onclick="demo(0)">宅舞 · 比心</button><button class="desktop-demo" onclick="demo(33)">K-pop · 推掌</button><select id="demoSelect" aria-label="更多模板示例" onchange="if(this.value!=='')demo(Number(this.value));this.value=''"><option value="">更多</option></select></div><div class="timeline" id="timeline"></div><div id="check" class="check"></div><div class="sequence" id="sequence"></div><details class="settings"><summary>高级设置 · BPM / 时长 / 机位</summary><label>BPM <input id="bpm" type="number" min="40" max="220" value="120" onchange="settings()"></label><label>目标秒数 <input id="target" type="number" min="2" max="120" step="0.25" value="8" onchange="settings()"></label><label>机位 <select id="camera" onchange="settings()"><option value="fixed">全身固定 · 一镜到底</option><option value="follow">全身横向跟随 · 一镜到底</option></select></label><p>按相对拍数排时，未分析音乐音轨。</p></details></section>
-<section class="panel"><div class="panelhead"><strong>02 / 音乐风格</strong><span class="muted">选择预设，或写下自己的声音</span></div><div class="musicbody"><label for="music">音乐风格</label><select id="music" onchange="musicChange()"><option value="明亮流行">明亮流行</option><option value="K-pop 舞曲">K-pop 舞曲</option><option value="日系电子流行">日系电子流行</option><option value="古风国乐">古风国乐</option><option value="嘻哈律动">嘻哈律动</option><option value="轻柔氛围">轻柔氛围</option><option value="自定义">自定义</option></select><div id="customMusicWrap" class="hidden"><label for="customMusic">自定义音乐风格</label><textarea id="customMusic" placeholder="尽量使用英语输入音乐风格、乐器或氛围，内容会原样写入提示词…" oninput="customMusicChange()"></textarea><p class="muted">建议尽量使用英语；保留你的原文、换行与标点，不翻译或改写。</p></div></div></section>
-<section class="panel"><div class="panelhead"><div><strong>03 / 生成提示词</strong><div class="muted">确认动作和音乐后，再开始生成</div></div><button class="primary" id="generate" onclick="generatePrompt()">开始生成</button></div><div id="generationHint" class="empty" style="margin:20px">提示词尚未生成</div><div id="generated" class="output hidden"><div class="actions"><button onclick="tab='story';renderOutput()">中文分镜</button><button onclick="tab='prompt';renderOutput()">英文提示词</button></div><div id="story" class="story"></div><textarea id="prompt" readonly aria-label="生成的提示词"></textarea><div class="actions" style="margin-top:12px"><button id="copy" class="primary" onclick="copyPrompt()">复制提示词</button><button id="download" onclick="downloadPrompt()">下载 TXT</button></div></div></section></div></main>
-<dialog id="picker" aria-labelledby="pickerTitle"><div class="panelhead"><div><strong id="pickerTitle">选择动作</strong><div id="pickerContext" class="muted"></div></div><button onclick="closePicker()" aria-label="关闭选择器">×</button></div><div class="filters"><input id="pickerSearch" placeholder="搜索动作名称、编号、标签…" oninput="queuePicker()"><select id="pickerStyle" onchange="pickerPage=0;renderPicker()"><option>全部舞种</option><option>宅舞</option><option>K-pop</option><option>古风</option><option>通用</option></select><select id="pickerType" onchange="pickerPage=0;renderPicker()"><option>全部类型</option><option>起势</option><option>舞步</option><option>手势</option><option>地面</option><option>过渡</option><option>收尾</option></select></div><div id="pickerList" class="cards"></div><div id="pickerNav" class="actions" style="padding:16px 20px"></div></dialog>
-<input id="file" type="file" accept=".json,application/json" hidden onchange="importProject(event)"><footer class="footer">舞序 v3.0.1 · © 2026 Mikan · <a href="https://www.zwh233.top" target="_blank" rel="noopener">主站</a><details><summary>资料来源与许可</summary><p id="coverage"></p><pre style="white-space:pre-wrap">MIT License
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>舞序 · Dance Sequence Studio</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231d4ed8'/%3E%3Cpath d='M6 17h5l3-7 4 12 3-5h5' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+:root {
+  --bg: #ffffff;
+  --surface: #ffffff;
+  --subtle: #f3f6fa;
+  --line: #e2e8f0;
+  --line-strong: #cbd5e1;
+  --ink: #0f172a;
+  --ink-2: #475569;
+  --ink-3: #64748b;
+  --accent: #1d4ed8;
+  --accent-hover: #1e40af;
+  --accent-soft: #eff6ff;
+  --ok: #0f766e;
+  --ok-bg: #f0fdfa;
+  --warn: #b45309;
+  --warn-bg: #fffbeb;
+  --sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
+  --mono: "JetBrains Mono", "SF Mono", "Cascadia Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+* { box-sizing: border-box; }
+
+html, body { margin: 0; padding: 0; }
+
+body {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+  color: var(--ink);
+  font: 14px/1.6 var(--sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+button, input, select, textarea { font: inherit; color: inherit; }
+
+button {
+  cursor: pointer;
+  border: 1px solid var(--line-strong);
+  border-radius: 4px;
+  background: var(--surface);
+  color: var(--ink);
+  padding: 6px 12px;
+  font-size: 13px;
+  line-height: 1.4;
+  transition: border-color 120ms ease, background-color 120ms ease, transform 80ms ease;
+}
+
+button:hover:not(:disabled) {
+  border-color: var(--ink);
+  background: #f8fafc;
+}
+
+button:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+button.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+  font-weight: 600;
+}
+
+button.primary:hover:not(:disabled) {
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
+}
+
+button.ghost {
+  border-color: transparent;
+  background: transparent;
+  color: var(--ink-2);
+}
+
+button.ghost:hover:not(:disabled) {
+  background: var(--subtle);
+  border-color: transparent;
+  color: var(--ink);
+}
+
+button:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+input, select, textarea {
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: 4px;
+  padding: 6px 9px;
+  font-size: 13px;
+  max-width: 100%;
+}
+
+input:focus, select:focus, textarea:focus {
+  outline: none;
+  border-color: var(--ink);
+}
+
+button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+a {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--line-strong);
+  text-underline-offset: 3px;
+}
+
+a:hover {
+  color: var(--accent);
+  text-decoration-color: var(--accent);
+}
+
+.hidden { display: none !important; }
+.muted { color: var(--ink-3); font-size: 12px; }
+.mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+
+/* Header */
+header {
+  height: 56px;
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 clamp(16px, 4vw, 48px);
+  background: var(--bg);
+  position: sticky;
+  top: 0;
+  z-index: 20;
+}
+
+.brand {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+}
+
+.logo {
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+}
+
+.logo-mark {
+  width: 28px;
+  height: 28px;
+  margin-right: 8px;
+  vertical-align: middle;
+}
+
+.logo small {
+  font: 10px/1 var(--mono);
+  letter-spacing: 0.14em;
+  color: var(--ink-3);
+  margin-left: 10px;
+  font-weight: 400;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Landing */
+.landing {
+  width: 100%;
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: clamp(36px, 7vh, 72px) clamp(16px, 4vw, 32px) 48px;
+}
+
+.eyebrow {
+  font: 11px/1.2 var(--mono);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.landing h1 {
+  font-size: clamp(34px, 5.2vw, 60px);
+  line-height: 1.14;
+  font-weight: 650;
+  letter-spacing: -0.03em;
+  margin: 18px 0 16px;
+}
+
+.landing .lead {
+  max-width: 560px;
+  color: var(--ink-2);
+  font-size: 15px;
+  line-height: 1.7;
+  margin: 0;
+}
+
+.entrances {
+  display: grid;
+  grid-template-columns: 1.35fr 1fr;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  margin-top: 44px;
+}
+
+.entry {
+  position: relative;
+  text-align: left;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  padding: 28px 28px 28px 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 184px;
+}
+
+.entry + .entry {
+  border-left: 1px solid var(--line);
+  padding: 28px 0 28px 28px;
+}
+
+.entry:hover:not(:disabled) {
+  background: transparent;
+}
+
+.entry:hover .entry-title {
+  color: var(--accent);
+}
+
+.entry:hover .arrow {
+  transform: translate(3px, -3px);
+  color: var(--accent);
+}
+
+.entry-meta {
+  font: 11px/1 var(--mono);
+  color: var(--ink-3);
+  letter-spacing: 0.1em;
+}
+
+.entry-title {
+  font-size: 24px;
+  font-weight: 600;
+  margin: 14px 0 6px;
+  transition: color 120ms ease;
+}
+
+.entry-desc {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 13px;
+}
+
+.entry-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 24px;
+  font-size: 12px;
+  color: var(--ink-2);
+}
+
+.arrow {
+  font-size: 18px;
+  line-height: 1;
+  transition: transform 140ms ease, color 120ms ease;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-top: 28px;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 24px;
+}
+
+.stats > div {
+  padding-right: 16px;
+  color: var(--ink-3);
+  font-size: 12px;
+}
+
+.stats > div + div {
+  border-left: 1px solid var(--line);
+  padding-left: 20px;
+}
+
+.stats strong {
+  display: block;
+  font: 500 26px/1.2 var(--mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+  margin-bottom: 2px;
+}
+
+/* Studio Shell */
+#studio {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.studio-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 14px clamp(16px, 4vw, 48px);
+  border-bottom: 1px solid var(--line);
+}
+
+.studio-title {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.studio-title h2 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 650;
+}
+
+.actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.demo-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  padding: 10px clamp(16px, 4vw, 48px);
+  border-bottom: 1px solid var(--line);
+  background: var(--subtle);
+}
+
+.demo-bar .muted {
+  margin-right: 4px;
+}
+
+.demo-bar button {
+  padding: 4px 10px;
+  font-size: 12px;
+  background: var(--surface);
+  border-color: var(--line);
+}
+
+.demo-bar select {
+  padding: 4px 8px;
+  font-size: 12px;
+  border-color: var(--line);
+}
+
+/* 2-Column Split Workbench */
+.workbench {
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) 380px;
+  align-items: start;
+}
+
+.stage-col {
+  padding: 20px clamp(16px, 4vw, 48px) 36px;
+  min-width: 0;
+}
+
+.inspector-col {
+  border-left: 1px solid var(--line);
+  padding: 20px clamp(16px, 3vw, 32px) 36px;
+  min-width: 0;
+  background: #f8fafc;
+  min-height: 100%;
+}
+
+.section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.section-label {
+  font: 600 12px/1.2 var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+
+/* Timeline */
+.timeline-wrap {
+  margin-bottom: 14px;
+}
+
+.timeline {
+  display: flex;
+  gap: 2px;
+  height: 36px;
+  padding: 3px;
+  background: var(--subtle);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.block {
+  min-width: 3px;
+  background: #1e3a8a;
+  color: #ffffff;
+  border-radius: 2px;
+  padding: 0 7px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font: 11px/1 var(--mono);
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.block:nth-child(2n) {
+  background: #2563eb;
+}
+
+.block.hold {
+  background: #cbd5e1;
+  color: #0f172a;
+}
+
+.timeline-name {
+  font-family: var(--sans);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Inline Status Line */
+.check {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 4px;
+  background: var(--ok-bg);
+  color: var(--ok);
+  font-size: 13px;
+  margin-bottom: 14px;
+}
+
+.check.bad {
+  background: var(--warn-bg);
+  color: var(--warn);
+}
+
+.check-note {
+  display: block;
+  font-size: 11px;
+  opacity: 0.8;
+  margin-top: 2px;
+}
+
+/* Sequence Rows */
+.sequence {
+  border-top: 1px solid var(--line);
+}
+
+.tile {
+  display: grid;
+  grid-template-columns: 76px minmax(0, 1fr) auto auto;
+  gap: 12px;
+  align-items: center;
+  padding: 12px 6px;
+  border-bottom: 1px solid var(--line);
+  background: transparent;
+  transition: background-color 100ms ease;
+}
+
+.tile:hover {
+  background: #f8fafc;
+}
+
+.tile.invalid {
+  background: var(--warn-bg);
+  border-bottom-color: #fcd34d;
+}
+
+.tile-code {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font: 12px/1.2 var(--mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-3);
+  cursor: grab;
+}
+
+.tile-code strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.tile-main {
+  min-width: 0;
+}
+
+.tile-main h3 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.tile-sub {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 2px;
+  font-size: 12px;
+  color: var(--ink-3);
+}
+
+.tile-beats {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+
+.tile-beats input {
+  width: 42px;
+  padding: 4px 6px;
+  text-align: right;
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.tile .actions {
+  gap: 4px;
+  flex-wrap: nowrap;
+}
+
+.tile .actions button {
+  padding: 4px 8px;
+  font-size: 12px;
+}
+
+.tile .remove-action {
+  width: 58px;
+  min-height: 32px;
+  font-size: 18px;
+  padding: 2px 7px;
+}
+
+.tile .remove-action:hover:not(:disabled) {
+  color: var(--accent);
+  background: var(--accent-soft);
+  border-color: transparent;
+}
+
+.addtile {
+  width: 100%;
+  margin-top: 10px;
+  padding: 11px 14px;
+  border: 1px dashed var(--line-strong);
+  background: transparent;
+  color: var(--ink-2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: 13px;
+}
+
+.addtile:hover:not(:disabled) {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--surface);
+}
+
+/* Inspector Controls */
+.inspector-group {
+  padding-bottom: 18px;
+  margin-bottom: 18px;
+  border-bottom: 1px solid var(--line);
+}
+
+.inspector-group:last-child {
+  border-bottom: 0;
+  margin-bottom: 0;
+  padding-bottom: 0;
+}
+
+.param-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.field.full {
+  grid-column: 1 / -1;
+}
+
+.field label {
+  font-size: 12px;
+  color: var(--ink-2);
+}
+
+.field input, .field select, .field textarea {
+  width: 100%;
+}
+
+#customMusicWrap {
+  margin-top: 10px;
+}
+
+#customMusic {
+  height: 92px;
+  resize: vertical;
+}
+
+.empty-hint {
+  margin-top: 12px;
+  padding: 18px 14px;
+  border: 1px dashed var(--line-strong);
+  border-radius: 4px;
+  text-align: center;
+  color: var(--ink-3);
+  font-size: 12px;
+}
+
+.output {
+  margin-top: 12px;
+}
+
+#prompt {
+  width: 100%;
+  height: 220px;
+  resize: vertical;
+  font: 12px/1.65 var(--mono);
+}
+
+/* Picker Modal */
+dialog {
+  background: var(--bg);
+  color: var(--ink);
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+  width: min(860px, 94vw);
+  max-height: 84vh;
+  padding: 0;
+  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.16);
+}
+
+dialog::backdrop {
+  background: rgba(15, 23, 42, 0.4);
+}
+
+html:has(dialog[open]) { overflow: hidden; }
+
+#clearDialog { width: min(380px, 94vw); padding: 20px; }
+#clearDialog .actions { justify-content: flex-end; }
+
+#picker[open] {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.modal-head {
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--surface);
+}
+
+.modal-filters {
+  padding: 12px 20px;
+  border-bottom: 1px solid var(--line);
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  gap: 8px;
+}
+
+.cards {
+  flex: 1;
+  min-height: 200px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0 20px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 24px;
+  background: var(--surface);
+}
+
+.card {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.card h3 {
+  margin: 2px 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.code {
+  font: 11px/1 var(--mono);
+  color: var(--accent);
+}
+
+.conflict {
+  font-size: 11px;
+  color: var(--warn);
+  margin-top: 2px;
+}
+
+.modal-foot {
+  padding: 12px 20px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--bg);
+}
+
+/* Footer & Toast */
+.footer {
+  margin-top: auto;
+  padding: 16px clamp(16px, 4vw, 48px);
+  border-top: 1px solid var(--line);
+  font-size: 11px;
+  color: var(--ink-3);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.footer-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.footer details {
+  max-width: 960px;
+}
+
+.footer pre {
+  background: var(--subtle);
+  padding: 12px;
+  border-radius: 4px;
+  overflow-x: auto;
+  font-size: 11px;
+  white-space: pre-wrap;
+}
+
+.toast {
+  position: fixed;
+  bottom: 22px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--ink);
+  color: var(--bg);
+  padding: 9px 18px;
+  border-radius: 4px;
+  font-size: 13px;
+  z-index: 40;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.16);
+}
+
+/* Responsive */
+@media (max-width: 920px) {
+  .workbench {
+    grid-template-columns: 1fr;
+  }
+  .inspector-col {
+    border-left: 0;
+    border-top: 1px solid var(--line);
+  }
+}
+
+@media (max-width: 720px) {
+  .entrances {
+    grid-template-columns: 1fr;
+  }
+  .entry + .entry {
+    border-left: 0;
+    border-top: 1px solid var(--line);
+    padding: 24px 0;
+  }
+  .stats {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+  .stats > div + div {
+    border-left: 0;
+    padding-left: 0;
+    border-top: 1px solid var(--line);
+    padding-top: 14px;
+  }
+  .tile {
+    grid-template-columns: 1fr auto;
+    gap: 8px;
+  }
+  .tile-code { grid-column: 1 / -1; }
+  .tile-main { grid-column: 1 / -1; }
+  .cards { grid-template-columns: 1fr; }
+  .modal-filters { grid-template-columns: 1fr; }
+  .logo small { display: none; }
+  .timeline-name { display: none; }
+  .desktop-demo { display: none; }
+}
+
+/* Crisp, purposeful motion */
+@keyframes viewIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes modalIn {
+  from { opacity: 0; transform: translateY(8px) scale(0.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes toastIn {
+  from { opacity: 0; transform: translate(-50%, 8px); }
+  to { opacity: 1; transform: translate(-50%, 0); }
+}
+
+main:not(.hidden) {
+  animation: viewIn 180ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.block {
+  transition: flex 220ms cubic-bezier(0.2, 0.8, 0.2, 1), background-color 140ms ease, opacity 140ms ease;
+}
+
+.block:hover {
+  opacity: 0.9;
+}
+
+.tile {
+  transition: background-color 120ms ease, border-color 120ms ease, opacity 120ms ease, transform 140ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.tile.dragging {
+  opacity: 0.4;
+}
+
+.tile.drag-over {
+  border-top: 2px solid var(--accent);
+  background: var(--accent-soft);
+}
+
+.output:not(.hidden) {
+  animation: viewIn 160ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+dialog[open] {
+  animation: modalIn 160ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+dialog[open]::backdrop {
+  animation: viewIn 140ms ease-out both;
+}
+
+.toast:not(.hidden) {
+  animation: toastIn 180ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+.demo-bar button.is-active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.active-demo {
+  margin-left: auto;
+  font-size: 12px;
+  color: var(--accent);
+  background: var(--accent-soft);
+  border: 1px solid #bfdbfe;
+  padding: 3px 10px;
+  border-radius: 4px;
+  white-space: nowrap;
+}
+
+.more-demos {
+  padding: 14px clamp(16px, 4vw, 48px);
+  border-bottom: 1px solid var(--line);
+  background: var(--surface);
+  max-height: 260px;
+  overflow-y: auto;
+  display: grid;
+  gap: 12px;
+  animation: viewIn 160ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.more-demos-group {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr);
+  gap: 10px;
+  align-items: start;
+}
+
+.more-demos-label {
+  font: 600 12px/26px var(--mono);
+  color: var(--ink-2);
+}
+
+.more-demos-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.more-demos-list button {
+  padding: 3px 9px;
+  font: 12px/1.4 var(--mono);
+  border-color: var(--line);
+  min-width: 40px;
+}
+
+.more-demos-list button.is-active {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #fff;
+}
+
+@media (max-width: 720px) {
+  .more-demos-group {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+  .active-demo {
+    margin-left: 0;
+  }
+}
+.vip-diamond { color: #c28b00; }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <button id="exitStudio" class="ghost hidden" onclick="go('home')">← 退出</button>
+    <div class="logo"><img class="logo-mark" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231d4ed8'/%3E%3Cpath d='M6 17h5l3-7 4 12 3-5h5' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" width="28" height="28" alt="">舞序<small>DANCE SEQUENCE STUDIO</small></div>
+  </div>
+  <div id="homeNav" class="header-actions">
+    <button class="ghost" onclick="go('home')">首页</button>
+    <button class="primary" onclick="go('studio')">进入工作台</button>
+  </div>
+</header>
+
+<main id="home" class="landing">
+  <div class="eyebrow">CHOREOGRAPHY WORKBENCH</div>
+  <h1>把动作连成舞，<br>让节拍落到实处。</h1>
+  <p class="lead">按顺序挑选舞蹈动作，即时检查起止姿态衔接与拍数时长，在同一张工作台输出英文视频提示词。</p>
+
+  <div class="entrances">
+    <button class="entry" onclick="go('studio')">
+      <div>
+        <div class="entry-meta">SOLO · 单人编排</div>
+        <div class="entry-title">打开编排工作台</div>
+        <p class="entry-desc">挑选动作、对齐节拍与机位，导出结构化提示词。</p>
+      </div>
+      <div class="entry-foot">
+        <span>支持 JSON 导入与本地自动保存</span>
+        <span class="arrow">↗</span>
+      </div>
+    </button>
+    <button class="entry" onclick="go('multi')">
+      <div>
+        <div class="entry-meta">ENSEMBLE · 多人编排</div>
+        <div class="entry-title">多人走位与队列</div>
+        <p class="entry-desc">多舞者分工与同步编排，目前仍在排练中。</p>
+      </div>
+      <div class="entry-foot">
+        <span>敬请期待</span>
+        <span class="arrow">↗</span>
+      </div>
+    </button>
+  </div>
+
+  <div class="stats" id="stats"></div>
+</main>
+
+<main id="multi" class="landing hidden">
+  <div class="eyebrow">ENSEMBLE · COMING SOON</div>
+  <h1>好戏还在排练。</h1>
+  <p class="lead" style="margin-bottom:24px">多人编排功能正在开发中，目前可以先使用单人编排工作台。</p>
+  <div class="actions">
+    <button class="primary" onclick="go('studio')">前往单人编排</button>
+    <button onclick="go('home')">返回首页</button>
+  </div>
+</main>
+
+<main id="studio" class="hidden">
+  <div class="studio-bar">
+    <div class="studio-title">
+      <h2>单人编排</h2>
+      <span class="muted">拖动排序 · 余下交给舞序</span>
+    </div>
+    <div class="actions">
+      <button onclick="document.getElementById('file').click()">导入</button>
+      <button onclick="saveProject()">导出</button>
+    </div>
+  </div>
+
+  <div class="demo-bar">
+    <span class="muted">模板示例</span>
+    <button data-demo="宅舞" onclick="demo('宅舞')">宅舞</button>
+    <button data-demo="K-pop" onclick="demo('K-pop')">K-pop</button>
+    <button data-demo="古风" onclick="demo('古风')">古风</button>
+    <button class="desktop-demo" data-demo="0" onclick="demo(0,'宅舞 · 比心')">宅舞 · 比心</button>
+    <button class="desktop-demo" data-demo="33" onclick="demo(33,'K-pop · 推掌')">K-pop · 推掌</button>
+    <button id="moreDemosBtn" type="button" aria-expanded="false" onclick="toggleMoreDemos()">更多模板 ▾</button>
+    <span id="activeDemoLabel" class="active-demo hidden"></span>
+  </div>
+  <div id="moreDemosPanel" class="more-demos hidden"></div>
+
+  <div class="workbench">
+    <section class="stage-col">
+      <div class="section-head">
+        <span class="section-label">时间轴与动作序列</span>
+        <div class="actions">
+          <button onclick="optimize()"><span aria-hidden="true">✦</span> 自动优化</button>
+          <button class="ghost" onclick="clearSequence()">清空</button>
+        </div>
+      </div>
+
+      <div class="timeline-wrap">
+        <div class="timeline" id="timeline"></div>
+      </div>
+
+      <div id="check" class="check"></div>
+
+      <div class="sequence" id="sequence"></div>
+    </section>
+
+    <aside class="inspector-col">
+      <div class="inspector-group">
+        <div class="section-head">
+          <span class="section-label">节拍与机位</span>
+        </div>
+        <div class="param-grid">
+          <div class="field">
+            <label for="bpm">BPM</label>
+            <input id="bpm" type="number" min="40" max="220" value="120" onchange="settings()">
+          </div>
+          <div class="field">
+            <label for="target">目标秒数</label>
+            <input id="target" type="number" min="2" max="120" step="0.25" value="8" onchange="settings()">
+          </div>
+          <div class="field full">
+            <label for="camera">机位</label>
+            <select id="camera" onchange="settings()">
+              <option value="fixed">全身固定 · 一镜到底</option>
+              <option value="follow">全身横向跟随 · 一镜到底</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="inspector-group">
+        <div class="section-head">
+          <span class="section-label">音乐风格</span>
+        </div>
+        <div class="field">
+          <label for="music">预设风格</label>
+          <select id="music" onchange="musicChange()">
+            <option value="明亮流行">明亮流行</option>
+            <option value="K-pop 舞曲">K-pop 舞曲</option>
+            <option value="日系电子流行">日系电子流行</option>
+            <option value="古风国乐">古风国乐</option>
+            <option value="嘻哈律动">嘻哈律动</option>
+            <option value="轻柔氛围">轻柔氛围</option>
+            <option value="自定义">自定义</option>
+          </select>
+        </div>
+        <div id="customMusicWrap" class="hidden">
+          <div class="field">
+            <label for="customMusic">自定义描述</label>
+            <textarea id="customMusic" placeholder="尽量使用英语输入音乐风格、乐器或氛围，内容会原样写入提示词…" oninput="customMusicChange()"></textarea>
+          </div>
+          <p class="muted" style="margin:6px 0 0">保留原文、换行与标点，不翻译或改写。</p>
+        </div>
+      </div>
+
+      <div class="inspector-group">
+        <div class="section-head">
+          <span class="section-label">输出</span>
+          <button class="primary" id="generate" onclick="generatePrompt()">开始生成</button>
+        </div>
+
+        <div id="generationHint" class="empty-hint">提示词尚未生成</div>
+
+        <div id="generated" class="output hidden">
+          <textarea id="prompt" readonly aria-label="生成的提示词"></textarea>
+          <div class="actions" style="margin-top:10px">
+            <button id="copy" class="primary" onclick="copyPrompt()">复制提示词</button>
+            <button id="download" onclick="downloadPrompt()">下载 TXT</button>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </div>
+</main>
+
+<dialog id="clearDialog" aria-labelledby="clearTitle">
+  <strong id="clearTitle">清空当前动作序列？</strong>
+  <p>确认后将移除当前序列中的所有动作。</p>
+  <form method="dialog" class="actions">
+    <button value="cancel" autofocus>取消</button>
+    <button value="clear" class="primary">确认清空</button>
+  </form>
+</dialog>
+
+<dialog id="picker" aria-labelledby="pickerTitle">
+  <div class="modal-head">
+    <div>
+      <strong id="pickerTitle">选择动作</strong>
+      <div id="pickerContext" class="muted"></div>
+    </div>
+    <button class="ghost" onclick="closePicker()" aria-label="关闭选择器">×</button>
+  </div>
+  <div class="modal-filters">
+    <input id="pickerSearch" placeholder="搜索动作名称、编号、标签…" oninput="queuePicker()">
+    <select id="pickerStyle" onchange="pickerPage=0;renderPicker()">
+      <option>全部舞种</option>
+      <option>宅舞</option>
+      <option>K-pop</option>
+      <option>古风</option>
+      <option>通用</option>
+    </select>
+    <select id="pickerType" onchange="pickerPage=0;renderPicker()">
+      <option>全部类型</option>
+      <option>起势</option>
+      <option>舞步</option>
+      <option>手势</option>
+      <option>地面</option>
+      <option>过渡</option>
+      <option>收尾</option>
+    </select>
+  </div>
+  <div id="pickerList" class="cards"></div>
+  <div id="pickerNav" class="modal-foot"></div>
+</dialog>
+
+<input id="file" type="file" accept=".json,application/json" hidden onchange="importProject(event)">
+
+<footer class="footer">
+  <div class="footer-top">
+    <span>舞序 v3.0.1 · © 2026 Mikan · <a href="https://www.zwh233.top" target="_blank" rel="noopener">主站</a> · <a id="contactLink" href="https://home.zwh233.top/#contact" target="_blank" rel="noopener">联系我</a></span>
+  </div>
+  <details>
+    <summary>资料来源与许可</summary>
+    <p id="coverage"></p>
+    <pre>MIT License
 
 Copyright (c) 2026 LoveRain1997
 
@@ -28,73 +1217,401 @@ FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
 AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
-</pre></details></footer><div id="toast" class="toast hidden" role="status"></div>
+SOFTWARE.</pre>
+  </details>
+</footer>
+
+<div id="toast" class="toast hidden" role="status"></div>
+
 <script>
 const DATA=[];
 const TOTALS={"total":1000,"ready":710};
 
-const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const byId=new Map(DATA.map(d=>[d.id,d]));
-let state={version:2,sequence:[],bpm:120,target:8,camera:'fixed',music:'明亮流行',customMusic:''},tab='prompt',generated=null,pickerIndex=0,replaceIndex=null,dragIndex=null,focusBeforePicker=null;
-function validate(s){if(!s||!Array.isArray(s.sequence)||s.sequence.length>200||!Number.isFinite(s.bpm)||s.bpm<40||s.bpm>220||!Number.isFinite(s.target)||s.target<2||s.target>120)throw Error('项目参数不合法');for(const x of s.sequence)if((typeof x.id!=='string'||! /^[A-Z]\d{1,4}$/.test(x.id))||!Number.isFinite(x.beats)||x.beats<.5||x.beats>64||x.beats*2%1)throw Error('包含未知动作或不合法拍数');const music=['明亮流行','K-pop 舞曲','日系电子流行','古风国乐','嘻哈律动','轻柔氛围','自定义'].includes(s.music)?s.music:'明亮流行';return {version:2,sequence:s.sequence.map(x=>({id:x.id,beats:x.beats})),bpm:s.bpm,target:s.target,camera:s.camera==='follow'?'follow':'fixed',music,customMusic:typeof s.customMusic==='string'?s.customMusic:''}}
-function persist(){try{localStorage.setItem('dance-studio',JSON.stringify(state))}catch(e){toast('未能自动保存，请导出项目保留当前序列')}}
-try{const previous=localStorage.getItem('dance-studio');if(previous)state=validate(JSON.parse(previous))}catch(e){}
-function go(id){const home=id==='home';document.querySelector('header').classList.toggle('subpage',!home);document.getElementById('exitStudio').classList.toggle('hidden',home);document.getElementById('homeNav').classList.toggle('hidden',!home);for(const x of ['home','studio','multi'])$(x).classList.toggle('hidden',x!==id);location.hash=id}
-let toastTimer;function toast(s){$('toast').textContent=s;$('toast').classList.remove('hidden');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.add('hidden'),4500)}
-function invalidate(){generated=null;$('generated').classList.add('hidden');$('generationHint').classList.remove('hidden');$('generationHint').textContent='提示词尚未生成 · 确认后点击「开始生成」';$('prompt').value='';$('story').innerHTML=''}
-function changed(){invalidate();persist();hydrate(analysis?.plan.rows||[]);renderSequence()}
-function actionCard(d,reason,mode){return `<article class="card"><div><span class="code">${esc(d.id)}</span><h3>${esc(d.name)}</h3><div class="muted">${d.beats?d.beats+' 拍':'拍数待核对'}</div>${reason?`<div class="conflict">${esc(reason)}</div>`:''}</div><div><button ${reason?'disabled':''} title="${esc(reason||'添加动作')}" onclick="${mode==='picker'?'pick':'add'}('${d.id}')" aria-label="添加 ${esc(d.name)}">＋</button></div></article>`}
-function closePicker(){$('picker').close();focusBeforePicker?.focus()}
-$('picker').addEventListener('click',e=>{if(e.target===$('picker')){const r=$('picker').getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closePicker()}});
-function move(i,j){if(j<0||j>=state.sequence.length)return;const seq=state.sequence.map(x=>({...x}));const x=seq.splice(i,1)[0];seq.splice(j,0,x);trySequence(seq)}
-function dragStart(e,i){dragIndex=i;e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',String(i))}
-function dropAction(e,i){e.preventDefault();if(dragIndex!==null)move(dragIndex,i);dragIndex=null}
-function remove(i){const seq=state.sequence.filter((_,j)=>i!==j);trySequence(seq)}
-function musicChange(){state.music=$('music').value;$('customMusicWrap').classList.toggle('hidden',state.music!=='自定义');invalidate();persist()}
-function customMusicChange(){state.customMusic=$('customMusic').value;invalidate();persist()}
-function syncMusic(){$('music').value=state.music;$('customMusic').value=state.customMusic;$('customMusicWrap').classList.toggle('hidden',state.music!=='自定义')}
-function plan(){return analysis?.plan??{rows:[],time:0,remain:8,hold:false,issues:['请先添加动作']}}
-function sequenceConflicts(){return analysis?.firstConflict==null?[]:[{i:analysis.firstConflict}]}
-function renderSequence(){for(const k of ['bpm','target','camera'])$(k).value=state[k];const p=plan(),conflicts=sequenceConflicts(state.sequence);$('sequence').innerHTML=p.rows.map((r,i)=>`<article class="tile ${conflicts.some(c=>c.i===i)?'invalid':''}" draggable="true" ondragstart="dragStart(event,${i})" ondragover="event.preventDefault()" ondrop="dropAction(event,${i})"><span class="code">${String(i+1).padStart(2,'0')} / ${esc(r.id)}</span><h3>${esc(r.name)}</h3><div class="muted">${r.start.toFixed(2)}–${r.end.toFixed(2)}s</div><label><input aria-label="${esc(r.id)} 拍数" type="number" step=".5" min="${r.minBeats??r.beats}" max="64" value="${r.beats}" onchange="beats(${i},this.value)"> 拍</label><div class="actions"><button onclick="openPicker(${i},true)">更换</button><button onclick="move(${i},${i-1})" aria-label="上移" ${i===0?'disabled':''}>↑</button><button onclick="move(${i},${i+1})" aria-label="下移" ${i===p.rows.length-1?'disabled':''}>↓</button><button onclick="remove(${i})" class="remove-action" aria-label="移除">×</button></div>${r.summary?`<p class="action-detail">${esc(r.summary)}</p>`:""}</article>`).join('')+`<button class="addtile" onclick="openPicker(${state.sequence.length})" aria-label="添加下一个动作"><b>＋</b><small>${p.rows.length?'添加动作':'第一个动作'}</small></button>`;$('timeline').innerHTML=p.rows.map(r=>`<div class="block" style="flex:${r.end-r.start}" title="${esc(r.name)}">${esc(r.id)}<span class="timeline-name"> ${esc(r.name)}</span></div>`).join('')+(p.hold?`<div class="block hold" style="flex:${p.remain}">定格 ${p.remain.toFixed(2)}s</div>`:'');$('check').className='check'+(p.issues.length?' bad':'');$('check').innerHTML=p.issues.length?'待处理 · '+p.issues.map(esc).join('；'):`✓ 衔接自检通过 · ${p.rows.length} 个动作 · ${state.target.toFixed(2)} 秒${p.hold?' · 末姿定格补足':''}<br><span class="muted">依据动作起止姿态检查，生成视频的实际效果需另行确认。</span>`}
-function renderOutput(){if(!generated)return;$('prompt').value=generated.prompt;$('story').innerHTML=generated.story.map(s=>'<p>'+esc(s)+'</p>').join('');$('prompt').classList.toggle('hidden',tab!=='prompt');$('story').classList.toggle('hidden',tab!=='story')}
-function blobSave(name,body,type){const u=URL.createObjectURL(new Blob([body],{type})),a=document.createElement('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
-function saveProject(){blobSave('舞序-project.json',JSON.stringify(state,null,2),'application/json')}
-function downloadPrompt(){if(generated)blobSave('dance-prompt.txt',generated.prompt,'text/plain;charset=utf-8')}
-async function copyPrompt(){if(!generated)return;try{await navigator.clipboard.writeText(generated.prompt);toast('提示词已复制')}catch(e){tab='prompt';renderOutput();$('prompt').select();toast('请使用系统复制快捷键复制选中文本')}}
+let state={version:2,sequence:[],bpm:120,target:8,camera:'fixed',music:'明亮流行',customMusic:''},
+    generated=null,
+    pickerIndex=0,
+    replaceIndex=null,
+    dragIndex=null,
+    focusBeforePicker=null;
+
+function validate(s){
+  if(!s||!Array.isArray(s.sequence)||s.sequence.length>200||!Number.isFinite(s.bpm)||s.bpm<40||s.bpm>220||!Number.isFinite(s.target)||s.target<2||s.target>120)
+    throw Error('项目参数不合法');
+  for(const x of s.sequence)
+    if((typeof x.id!=='string'||!/^[A-Z]\d{1,4}$/.test(x.id))||!Number.isFinite(x.beats)||x.beats<.5||x.beats>64||x.beats*2%1)
+      throw Error('包含未知动作或不合法拍数');
+  const music=['明亮流行','K-pop 舞曲','日系电子流行','古风国乐','嘻哈律动','轻柔氛围','自定义'].includes(s.music)?s.music:'明亮流行';
+  return {version:2,sequence:s.sequence.map(x=>({id:x.id,beats:x.beats})),bpm:s.bpm,target:s.target,camera:s.camera==='follow'?'follow':'fixed',music,customMusic:typeof s.customMusic==='string'?s.customMusic:''};
+}
+
+function persist(){
+  try{localStorage.setItem('dance-studio',JSON.stringify(state))}
+  catch(e){toast('未能自动保存，请导出项目保留当前序列')}
+}
+
+try{
+  const previous=localStorage.getItem('dance-studio');
+  if(previous)state=validate(JSON.parse(previous));
+}catch(e){}
+
+function go(id){
+  const home=id==='home';
+  $('exitStudio').classList.toggle('hidden',home);
+  $('homeNav').classList.toggle('hidden',!home);
+  for(const x of ['home','studio','multi'])$(x).classList.toggle('hidden',x!==id);
+  location.hash=id;
+}
+
+let toastTimer;
+function toast(s, link){
+  $('toast').replaceChildren(s);
+  if(link){
+    link.style.color='inherit';
+    link.style.textDecoration='underline';
+    $('toast').append(link);
+  }
+  $('toast').classList.remove('hidden');
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>$('toast').classList.add('hidden'),link ? 12000 : 4500);
+}
+
+function invalidate(){
+  generated=null;
+  $('generated').classList.add('hidden');
+  $('generationHint').classList.remove('hidden');
+  $('generationHint').textContent='提示词尚未生成 · 确认后点击「开始生成」';
+  $('prompt').value='';
+}
+
+function changed(){
+  invalidate();
+  persist();
+  hydrate(analysis?.plan.rows||[]);
+  renderSequence();
+}
+
+function actionCard(d,reason,mode){
+  return `<article class="card"><div><span class="code">${esc(d.id)}</span><h3>${esc(d.name)}</h3><div class="muted">${d.beats?d.beats+' 拍':'拍数待核对'}</div>${reason?`<div class="conflict">${esc(reason)}</div>`:''}</div><div><button ${reason?'disabled':''} title="${esc(reason||'添加动作')}" onclick="${mode==='picker'?'pick':'add'}('${d.id}')" aria-label="添加 ${esc(d.name)}">＋ 添加</button></div></article>`;
+}
+
+function closePicker(){
+  $('picker').close();
+  focusBeforePicker?.focus();
+}
+
+$('picker').addEventListener('click',e=>{
+  if(e.target===$('picker')){
+    const r=$('picker').getBoundingClientRect();
+    if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closePicker();
+  }
+});
+
+function move(i,j){
+  if(j<0||j>=state.sequence.length)return;
+  const seq=state.sequence.map(x=>({...x}));
+  const x=seq.splice(i,1)[0];
+  seq.splice(j,0,x);
+  trySequence(seq);
+}
+
+function dragStart(e,i){
+  dragIndex=i;
+  e.currentTarget.classList.add('dragging');
+  e.dataTransfer.effectAllowed='move';
+  e.dataTransfer.setData('text/plain',String(i));
+}
+
+function dragOverTile(e){
+  e.preventDefault();
+  e.currentTarget.classList.add('drag-over');
+}
+
+function dragLeaveTile(e){
+  e.currentTarget.classList.remove('drag-over');
+}
+
+function dragEndTile(e){
+  e.currentTarget.classList.remove('dragging');
+  document.querySelectorAll('.tile.drag-over').forEach(el=>el.classList.remove('drag-over'));
+}
+
+function dropAction(e,i){
+  e.preventDefault();
+  document.querySelectorAll('.tile.drag-over,.tile.dragging').forEach(el=>el.classList.remove('drag-over','dragging'));
+  if(dragIndex!==null)move(dragIndex,i);
+  dragIndex=null;
+}
+
+function remove(i){
+  const seq=state.sequence.filter((_,j)=>i!==j);
+  trySequence(seq);
+}
+
+function musicChange(){
+  state.music=$('music').value;
+  $('customMusicWrap').classList.toggle('hidden',state.music!=='自定义');
+  invalidate();
+  persist();
+}
+
+function customMusicChange(){
+  state.customMusic=$('customMusic').value;
+  invalidate();
+  persist();
+}
+
+function syncMusic(){
+  $('music').value=state.music;
+  $('customMusic').value=state.customMusic;
+  $('customMusicWrap').classList.toggle('hidden',state.music!=='自定义');
+}
+
+function plan(){
+  return analysis?.plan??{rows:[],time:0,remain:8,hold:false,issues:['请先添加动作']};
+}
+
+function sequenceConflicts(){
+  return analysis?.firstConflict==null?[]:[{i:analysis.firstConflict}];
+}
+
+function renderSequence(){
+  for(const k of ['bpm','target','camera'])$(k).value=state[k];
+  const p=plan(),conflicts=sequenceConflicts(state.sequence);
+  $('sequence').innerHTML=p.rows.map((r,i)=>`
+    <article class="tile ${conflicts.some(c=>c.i===i)?'invalid':''}" draggable="true" ondragstart="dragStart(event,${i})" ondragover="dragOverTile(event)" ondragleave="dragLeaveTile(event)" ondragend="dragEndTile(event)" ondrop="dropAction(event,${i})">
+      <div class="tile-code" title="拖动排序"><span>⋮⋮</span><strong>${String(i+1).padStart(2,'0')}</strong><span>${esc(r.id)}</span></div>
+      <div class="tile-main">
+        <h3>${esc(r.name)}</h3>
+        <div class="tile-sub">
+          <span class="mono">${r.start.toFixed(2)}–${r.end.toFixed(2)}s</span>
+          ${r.summary?`<span>${esc(r.summary)}</span>`:''}
+        </div>
+      </div>
+      <label class="tile-beats">
+        <input aria-label="${esc(r.id)} 拍数" type="number" step=".5" min="${r.minBeats??r.beats}" max="64" value="${r.beats}" onchange="beats(${i},this.value)"> 拍
+      </label>
+      <div class="actions">
+        <button onclick="openPicker(${i},true)">替换</button>
+        <button onclick="move(${i},${i-1})" aria-label="上移" ${i===0?'disabled':''}>↑</button>
+        <button onclick="move(${i},${i+1})" aria-label="下移" ${i===p.rows.length-1?'disabled':''}>↓</button>
+        <button onclick="remove(${i})" class="remove-action" aria-label="移除">×</button>
+      </div>
+    </article>`).join('')
+    +`<button class="addtile" onclick="openPicker(${state.sequence.length})" aria-label="添加下一个动作">＋ ${p.rows.length?'添加动作':'添加第一个动作'}</button>`;
+
+  $('timeline').innerHTML=p.rows.map(r=>`<div class="block" style="flex:${r.end-r.start}" title="${esc(r.name)}">${esc(r.id)}<span class="timeline-name">${esc(r.name)}</span></div>`).join('')
+    +(p.hold?`<div class="block hold" style="flex:${p.remain}">定格 ${p.remain.toFixed(2)}s</div>`:'');
+
+  $('check').className='check'+(p.issues.length?' bad':'');
+  $('check').innerHTML=p.issues.length
+    ?`<div>待处理 · ${p.issues.map(esc).join('；')}</div>`
+    :`<div>衔接自检通过 · ${p.rows.length} 个动作 · ${state.target.toFixed(2)} 秒${p.hold?' · 末姿定格补足':''}<span class="check-note">依据动作起止姿态检查，生成视频的实际效果需另行确认。</span></div>`;
+}
+
+function renderOutput(){
+  if(!generated)return;
+  $('prompt').value=generated.prompt;
+}
+
+function blobSave(name,body,type){
+  const u=URL.createObjectURL(new Blob([body],{type})),a=document.createElement('a');
+  a.href=u;a.download=name;a.click();
+  setTimeout(()=>URL.revokeObjectURL(u),1000);
+}
+
+function saveProject(){
+  blobSave('舞序-project.json',JSON.stringify(state,null,2),'application/json');
+}
+
+function downloadPrompt(){
+  if(generated)blobSave('dance-prompt.txt',generated.prompt,'text/plain;charset=utf-8');
+}
+
+async function copyPrompt(){
+  if(!generated)return;
+  try{
+    await navigator.clipboard.writeText(generated.prompt);
+    toast('提示词已复制');
+  }catch(e){
+    renderOutput();
+    $('prompt').select();
+    toast('请使用系统复制快捷键复制选中文本');
+  }
+}
+
 $('stats').innerHTML=`<div><strong>${TOTALS.total}</strong>收录动作</div><div><strong>${TOTALS.ready}</strong>可直接编排</div><div><strong>100</strong>编排模板</div>`;
 $('coverage').innerHTML='<a href="https://www.zwh233.top" target="_blank" rel="noopener">Mikan设计</a> · 本站原创界面、编排工具及自主编写内容 © 2026 Mikan。引用动作资料：LoveRain1997/h3-prompt-journal（Rev.1.11），按 MIT 许可使用，原资料版权归 <a href="https://github.com/LoveRain1997/h3-prompt-journal" target="_blank" rel="noopener">LoveRain1997</a>；下方保留其版权声明及许可全文。另含本站原创编排与已标注来源的外部舞蹈语汇参考。';
 
 let analysis=null,pickerAnalysis=null,operationBusy=false,pickerPage=0,pickerRequest=0,pickerTimer;
-function hydrate(items){for(const d of items){byId.set(d.id,{...byId.get(d.id),...d,beats:d.minBeats??d.beats});if(!DATA.some(x=>x.id===d.id))DATA.push(d)}}
-async function api(path,extra={},next=state){const r=await fetch('/api/'+path,{method:'POST',headers:{'content-type':'application/json','x-dance-request':'1'},body:JSON.stringify({state:next,...extra})});const data=await r.json();if(!r.ok)throw Object.assign(Error(data.error||'服务器暂时不可用'),{siteKey:r.status===401?data.siteKey:null,emailVerification:r.status===428&&data.emailVerification});return data}
-async function commitState(next,allowConflicts=false){if(operationBusy)return toast('正在处理，请稍候');operationBusy=true;const musicBefore={music:state.music,customMusic:state.customMusic};try{const checked=await api('analyze',{},next);if(!allowConflicts&&checked.firstConflict!==null)return toast('请调整第 '+(checked.firstConflict+1)+' 个动作的衔接');if(state.music!==musicBefore.music||state.customMusic!==musicBefore.customMusic)next={...next,music:state.music,customMusic:state.customMusic};state=next;analysis=checked;changed();return true}catch(e){toast(e.message);return false}finally{operationBusy=false}}
-async function trySequence(seq){return commitState({...state,sequence:seq})}
-async function openPicker(index,replacing=false){if(operationBusy)return toast('正在处理，请稍候');operationBusy=true;pickerIndex=index;replaceIndex=replacing?index:null;focusBeforePicker=document.activeElement;pickerAnalysis=null;pickerPage=0;$('pickerSearch').value='';$('pickerStyle').value='全部舞种';$('pickerType').value='全部类型';$('pickerTitle').textContent=replacing?'更换动作':'添加动作';$('pickerContext').textContent='正在核对可衔接动作…';$('pickerList').innerHTML='<p>正在加载…</p>';$('picker').showModal();$('pickerSearch').focus();try{pickerAnalysis={};$('pickerContext').textContent=replacing?'替换第 '+(index+1)+' 个动作，同时核对前后衔接':'插入位置：第 '+(index+1)+' 个动作';await renderPicker()}catch(e){$('pickerList').textContent='加载失败：'+e.message}finally{operationBusy=false}}
-async function pick(id){const d=byId.get(id),reason=pickerAnalysis?.candidates?.[id]??'正在检查动作…';if(reason)return toast(reason);const seq=state.sequence.map(x=>({...x}));seq.splice(pickerIndex,replaceIndex===null?0:1,{id,beats:d.beats});if(await trySequence(seq))closePicker()}
-async function beats(i,v){v=Number(v);const d=byId.get(state.sequence[i].id);if(!Number.isFinite(v)||v<d.beats||v>64||v*2%1){toast('不能少于动作建议的 '+d.beats+' 拍，支持半拍调整');return renderSequence()}const seq=state.sequence.map(x=>({...x}));seq[i].beats=v;if(!await trySequence(seq))renderSequence()}
-async function settings(){const b=Number($('bpm').value),t=Number($('target').value);if(b<40||b>220||t<2||t>120||!Number.isFinite(b+t)){toast('BPM 40–220，时长 2–120 秒');return renderSequence()}if(!await commitState({...state,bpm:b,target:t,camera:$('camera').value}))renderSequence()}
-async function optimize(){if(operationBusy)return toast('正在处理，请稍候');operationBusy=true;try{const result=await api('optimize');const next={...state,sequence:result.sequence,target:result.target};const checked=await api('analyze',{},next);state={...next,music:state.music,customMusic:state.customMusic};analysis=checked;changed();toast(result.message)}catch(e){toast(e.message)}finally{operationBusy=false}}
-async function clearSequence(){if(state.sequence.length&&confirm('清空当前动作序列？'))await trySequence([])}
+
+function hydrate(items){
+  for(const d of items){
+    byId.set(d.id,{...byId.get(d.id),...d,beats:d.minBeats??d.beats});
+    if(!DATA.some(x=>x.id===d.id))DATA.push(d);
+  }
+}
+
+async function api(path,extra={},next=state){
+  const r=await fetch('/api/'+path,{method:'POST',headers:{'content-type':'application/json','x-dance-request':'1'},body:JSON.stringify({state:next,...extra})});
+  const data=await r.json();
+  if(!r.ok)throw Object.assign(Error(data.error||'服务器暂时不可用'),{siteKey:r.status===401?data.siteKey:null,emailVerification:r.status===428&&data.emailVerification});
+  return data;
+}
+
+async function commitState(next,allowConflicts=false){
+  if(operationBusy)return toast('正在处理，请稍候');
+  operationBusy=true;
+  const musicBefore={music:state.music,customMusic:state.customMusic};
+  try{
+    const checked=await api('analyze',{},next);
+    if(!allowConflicts&&checked.firstConflict!==null)return toast('请调整第 '+(checked.firstConflict+1)+' 个动作的衔接');
+    if(state.music!==musicBefore.music||state.customMusic!==musicBefore.customMusic)next={...next,music:state.music,customMusic:state.customMusic};
+    state=next;analysis=checked;changed();return true;
+  }catch(e){toast(e.message);return false}
+  finally{operationBusy=false}
+}
+
+async function trySequence(seq){
+  return commitState({...state,sequence:seq});
+}
+
+async function openPicker(index,replacing=false){
+  if(operationBusy)return toast('正在处理，请稍候');
+  operationBusy=true;
+  pickerIndex=index;
+  replaceIndex=replacing?index:null;
+  focusBeforePicker=document.activeElement;
+  pickerAnalysis=null;
+  pickerPage=0;
+  $('pickerSearch').value='';
+  $('pickerStyle').value='全部舞种';
+  $('pickerType').value='全部类型';
+  $('pickerTitle').textContent=replacing?'更换动作':'添加动作';
+  $('pickerContext').textContent='正在核对可衔接动作…';
+  $('pickerList').innerHTML='<p class="muted" style="padding:16px 0">正在加载…</p>';
+  $('picker').showModal();
+  $('pickerSearch').focus();
+  try{
+    pickerAnalysis={};
+    $('pickerContext').textContent=replacing?'替换第 '+(index+1)+' 个动作，同时核对前后衔接':'插入位置：第 '+(index+1)+' 个动作';
+    await renderPicker();
+  }catch(e){
+    $('pickerList').textContent='加载失败：'+e.message;
+  }finally{
+    operationBusy=false;
+  }
+}
+
+async function pick(id){
+  const d=byId.get(id),reason=pickerAnalysis?.candidates?.[id]??'正在检查动作…';
+  if(reason)return toast(reason);
+  const seq=state.sequence.map(x=>({...x}));
+  seq.splice(pickerIndex,replaceIndex===null?0:1,{id,beats:d.beats});
+  if(await trySequence(seq))closePicker();
+}
+
+async function beats(i,v){
+  v=Number(v);
+  const d=byId.get(state.sequence[i].id);
+  if(!Number.isFinite(v)||v<d.beats||v>64||v*2%1){
+    toast('不能少于动作建议的 '+d.beats+' 拍，支持半拍调整');
+    return renderSequence();
+  }
+  const seq=state.sequence.map(x=>({...x}));
+  seq[i].beats=v;
+  if(!await trySequence(seq))renderSequence();
+}
+
+async function settings(){
+  const b=Number($('bpm').value),t=Number($('target').value);
+  if(b<40||b>220||t<2||t>120||!Number.isFinite(b+t)){
+    toast('BPM 40–220，时长 2–120 秒');
+    return renderSequence();
+  }
+  if(!await commitState({...state,bpm:b,target:t,camera:$('camera').value}))renderSequence();
+}
+
+async function optimize(){
+  if(operationBusy)return toast('正在处理，请稍候');
+  operationBusy=true;
+  try{
+    const result=await api('optimize');
+    const next={...state,sequence:result.sequence,target:result.target};
+    const checked=await api('analyze',{},next);
+    state={...next,music:state.music,customMusic:state.customMusic};
+    analysis=checked;changed();toast(result.message);
+  }catch(e){toast(e.message)}
+  finally{operationBusy=false}
+}
+
+function clearSequence(){
+  if(!state.sequence.length)return;
+  const dialog=$('clearDialog');
+  dialog.returnValue='';
+  dialog.showModal();
+}
+
+$('clearDialog').addEventListener('close',event=>{
+  if(event.currentTarget.returnValue==='clear')void trySequence([]);
+});
+
 const extraDemoNames=Array.from({length:97},(_,index)=>{
   const group=index<33?0:index<65?1:2;
   return ['宅舞','K-pop','古风'][group]+' · '+String(index-[0,33,65][group]+1).padStart(2,'0');
 });
-const mobileDemos=matchMedia('(max-width:600px)');
-function refreshDemoOptions(){
-  demoSelect.length=1;
-  extraDemoNames.forEach((name,index)=>{
-  if(mobileDemos.matches||index!==0&&index!==33)$('demoSelect').add(new Option(name,String(index)));
-});
+let activeDemoChoice=null;
+let activeDemoName='';
+
+function renderMoreDemos(){
+  const groups=[
+    {label:'宅舞',start:0,end:33},
+    {label:'K-pop',start:33,end:65},
+    {label:'古风',start:65,end:97}
+  ];
+  $('moreDemosPanel').innerHTML=groups.map(g=>{
+    const btns=[];
+    for(let i=g.start;i<g.end;i++){
+      const num=String(i-g.start+1).padStart(2,'0');
+      const fullName=extraDemoNames[i];
+      btns.push(`<button type="button" data-demo="${i}" class="${activeDemoChoice===i?'is-active':''}" title="${esc(fullName)}" onclick="demo(${i},'${esc(fullName)}')">${num}${i-g.start<3?'' : ' <span class="vip-diamond" role="img" aria-label="VIP">◆</span>'}</button>`);
+    }
+    return `<div class="more-demos-group"><div class="more-demos-label">${g.label}</div><div class="more-demos-list">${btns.join('')}</div></div>`;
+  }).join('');
 }
-refreshDemoOptions();
-mobileDemos.addEventListener('change',refreshDemoOptions);
+
+function toggleMoreDemos(force){
+  const panel=$('moreDemosPanel');
+  const open=typeof force==='boolean'?force:panel.classList.contains('hidden');
+  panel.classList.toggle('hidden',!open);
+  $('moreDemosBtn').setAttribute('aria-expanded',String(open));
+  $('moreDemosBtn').textContent=(activeDemoName || '更多模板')+(open?' ▴':' ▾');
+  if(open)renderMoreDemos();
+}
+
+function setActiveDemo(choice,label){
+  activeDemoChoice=choice;
+  activeDemoName=label||'';
+  document.querySelectorAll('[data-demo]').forEach(btn=>{
+    btn.classList.toggle('is-active',String(choice)===btn.dataset.demo);
+  });
+  if(label){
+    $('activeDemoLabel').textContent='当前模板：'+label;
+    $('activeDemoLabel').classList.remove('hidden');
+  }else{
+    $('activeDemoLabel').textContent='';
+    $('activeDemoLabel').classList.add('hidden');
+  }
+}
+
 async function requestTemplate(choice){
-  try{return await api('template',{choice})}
+  try{return await api('template',{choice},null)}
   catch(error){
     if(!error.siteKey)throw error;
     const turnstileToken=await verifyTemplateVisitor(error.siteKey);
-    return api('template',{choice,turnstileToken});
+    return api('template',{choice,turnstileToken},null);
   }
 }
 
@@ -109,7 +1626,7 @@ async function verifyTemplateVisitor(siteKey){
   const dialog=document.createElement('dialog');
   dialog.setAttribute('aria-label','模板安全验证');
   const content=document.createElement('div');
-  content.className='musicbody';
+  content.className='modal-filters';
   dialog.append(content);
   const cancel=document.createElement('button');
   cancel.textContent='取消验证';
@@ -130,24 +1647,91 @@ async function verifyTemplateVisitor(siteKey){
   }
 }
 
-async function demo(choice){
+async function demo(choice,label){
+  if(typeof choice==='number' && ![0,1,2,33,34,35,65,66,67].includes(choice)){
+    const link=$('contactLink').cloneNode();
+    link.removeAttribute('id');
+    link.textContent='联系管理员';
+    return toast('此项是付费项目，如需使用请',link);
+  }
   if(operationBusy)return toast('正在处理，请稍候');
   operationBusy=true;
   try{
-    const {name,sequence}=await requestTemplate(choice);
+    const {name,sequence,target}=await requestTemplate(choice);
     operationBusy=false;
-    if(await commitState({...state,sequence,bpm:120,target:8,camera:'fixed'}))toast('已加载'+name+'模板示例');
-  }catch(e){if(e.emailVerification){location.assign('/verify-template-email');return}toast(e.message)}
-  finally{operationBusy=false}
+    if(await commitState({...state,sequence,bpm:120,target,camera:'fixed'})){
+      const displayName=name;
+      setActiveDemo(choice,displayName);
+      toggleMoreDemos(false);
+      toast('已加载'+displayName+'模板示例');
+    }
+  }catch(e){
+    if(e.emailVerification){location.assign('/verify-template-email');return}
+    toast(e.message);
+  }finally{operationBusy=false}
 }
-async function generatePrompt(){if(operationBusy)return toast('正在处理，请稍候');if(state.music==='自定义'&&!state.customMusic.trim()){toast('请输入自定义音乐风格');$('customMusic').focus();return}operationBusy=true;const snapshot=JSON.stringify(state);$('generate').textContent='正在生成…';try{const result=await api('generate');if(snapshot!==JSON.stringify(state))return toast('内容已修改，请重新开始生成');generated=result;tab='prompt';$('generationHint').classList.add('hidden');$('generated').classList.remove('hidden');renderOutput()}catch(e){toast(e.message)}finally{operationBusy=false;$('generate').textContent='开始生成'}}
-async function importProject(e){try{const f=e.target.files[0];if(!f)return;if(f.size>65536)throw Error('项目文件过大');const next=validate(JSON.parse(await f.text()));if(await commitState(next,true)){syncMusic();toast(analysis.firstConflict!==null?'项目已导入，存在冲突，请自动优化或更换动作':'项目已导入')}}catch(e){toast('导入失败：'+e.message)}finally{e.target.value=''}}
-syncMusic();invalidate();renderSequence();go(['studio','multi'].includes(location.hash.slice(1))?location.hash.slice(1):'home');
-operationBusy=true;api('analyze').then(result=>{analysis=result;hydrate(result.plan.rows);renderSequence()}).catch(e=>{toast('无法连接服务器：'+e.message);$('check').textContent='服务器连接失败，已保留本地序列，请刷新重试'}).finally(()=>{operationBusy=false});
+
+async function generatePrompt(){
+  if(operationBusy)return toast('正在处理，请稍候');
+  if(state.music==='自定义'&&!state.customMusic.trim()){toast('请输入自定义音乐风格');$('customMusic').focus();return}
+  operationBusy=true;
+  const snapshot=JSON.stringify(state);
+  $('generate').textContent='正在生成…';
+  try{
+    const result=await api('generate');
+    if(snapshot!==JSON.stringify(state))return toast('内容已修改，请重新开始生成');
+    generated=result;
+    $('generationHint').classList.add('hidden');
+    $('generated').classList.remove('hidden');
+    renderOutput();
+  }catch(e){toast(e.message)}
+  finally{operationBusy=false;$('generate').textContent='开始生成'}
+}
+
+async function importProject(e){
+  try{
+    const f=e.target.files[0];
+    if(!f)return;
+    if(f.size>65536)throw Error('项目文件过大');
+    const next=validate(JSON.parse(await f.text()));
+    if(await commitState(next,true)){
+      syncMusic();
+      toast(analysis.firstConflict!==null?'项目已导入，存在冲突，请自动优化或更换动作':'项目已导入');
+    }
+  }catch(e){toast('导入失败：'+e.message)}
+  finally{e.target.value=''}
+}
+
+syncMusic();invalidate();renderSequence();
+go(['studio','multi'].includes(location.hash.slice(1))?location.hash.slice(1):'home');
+operationBusy=true;
+api('analyze').then(result=>{analysis=result;hydrate(result.plan.rows);renderSequence()})
+  .catch(e=>{toast('无法连接服务器：'+e.message);$('check').textContent='服务器连接失败，已保留本地序列，请刷新重试'})
+  .finally(()=>{operationBusy=false});
 
 function queuePicker(){clearTimeout(pickerTimer);pickerTimer=setTimeout(()=>{pickerPage=0;renderPicker()},250)}
-async function renderPicker(){const request=++pickerRequest;pickerAnalysis={candidates:{}};$('pickerList').innerHTML='<p>正在加载可衔接动作…</p>';$('pickerNav').innerHTML='';try{const result=await api('catalog',{query:$('pickerSearch').value,style:$('pickerStyle').value,type:$('pickerType').value,page:pickerPage,index:pickerIndex,replacing:replaceIndex});if(request!==pickerRequest)return;hydrate(result.items);pickerAnalysis={candidates:Object.fromEntries(result.items.map(d=>[d.id,'']))};$('pickerList').innerHTML=result.items.length?result.items.map(d=>actionCard(d,'','picker')).join(''):'<p>没有可衔接动作。请调整搜索条件或更换相邻动作。</p>';$('pickerNav').innerHTML=pager('picker',result)}catch(e){if(request===pickerRequest)$('pickerList').textContent='加载失败：'+e.message}}
-function pager(where,result){return `<button onclick="pageCatalog('${where}',-1)" ${result.page===0?'disabled':''}>上一页</button><span class="muted"> 第 ${result.page+1} 页 </span><button onclick="pageCatalog('${where}',1)" ${!result.hasMore?'disabled':''}>下一页</button>`}
-function pageCatalog(where,delta){if(where==='picker'){pickerPage=Math.max(0,pickerPage+delta);renderPicker()}}
-
-</script></html>
+async function renderPicker(){
+  const request=++pickerRequest;
+  pickerAnalysis={candidates:{}};
+  $('pickerList').innerHTML='<p class="muted" style="padding:16px 0">正在加载可衔接动作…</p>';
+  $('pickerNav').innerHTML='';
+  try{
+    const result=await api('catalog',{query:$('pickerSearch').value,style:$('pickerStyle').value,type:$('pickerType').value,page:pickerPage,index:pickerIndex,replacing:replaceIndex});
+    if(request!==pickerRequest)return;
+    hydrate(result.items);
+    pickerAnalysis={candidates:Object.fromEntries(result.items.map(d=>[d.id,'']))};
+    $('pickerList').innerHTML=result.items.length?result.items.map(d=>actionCard(d,'','picker')).join(''):'<p class="muted" style="padding:16px 0">没有可衔接动作。请调整搜索条件或更换相邻动作。</p>';
+    $('pickerNav').innerHTML=pager('picker',result);
+  }catch(e){
+    if(request===pickerRequest)$('pickerList').textContent='加载失败：'+e.message;
+  }
+}
+function pager(where,result){
+  return `<button onclick="pageCatalog('${where}',-1)" ${result.page===0?'disabled':''}>上一页</button><span class="muted">第 ${result.page+1} 页</span><button onclick="pageCatalog('${where}',1)" ${!result.hasMore?'disabled':''}>下一页</button>`;
+}
+function pageCatalog(where,delta){
+  if(where==='picker'){pickerPage=Math.max(0,pickerPage+delta);renderPicker()}
+}
+</script>
+</body>
+</html>
