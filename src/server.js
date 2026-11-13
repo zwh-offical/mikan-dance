@@ -1,38 +1,24 @@
 const featuredTemplates = new Map([
-  [0, ['宅舞 · 比心问候', 'S001 S019 S036 S005 S006']],
-  [1, ['宅舞 · 轻弹猫步', 'S001 S166 S053 S004 S003 S006']],
-  [2, ['宅舞 · 踮脚定点', 'S001 S002 S259 S006']],
-  [33, ['K-pop · 推掌重拍', 'S007 S025 S044 S009 S012']],
-  [34, ['K-pop · 退步滚拳', 'S007 S008 S235 S010 S011 S012']],
-  [35, ['K-pop · 斜击收束', 'S007 S092 S010 S012']],
-  [65, ['古风 · 展袖归中', 'S013 S030 S047 S016 S018']],
-  [66, ['古风 · 翻掌回身', 'S013 S014 S080 S017 S016 S018']],
-  [67, ['古风 · 拢袖收势', 'S013 S159 S287 S018']],
+  [0,["宅舞 · 比心问候","S001 S002 S003 S004 S005 S006",120]],
+  [1,["宅舞 · 猫爪弹跳","S001 DANCE1 S022 S038 DANCE2 A6",126]],
+  [2,["宅舞 · 左右招手","S002 S021 DANCE1 S037 DANCE2 A21",112]],
+  [33,["K-pop · 推掌重拍","S007 S008 S009 S010 S011 S012",120]],
+  [34,["K-pop · 滚拳开掌","S008 S027 S043 S010 S011 END1",108]],
+  [35,["K-pop · 斜击回正","S007 S028 S044 S010 S029 END2",132]],
+  [65,["古风 · 展袖归中","S013 S014 S015 S016 S017 S018",120]],
+  [66,["古风 · 翻掌托月","S013 S014 S017 S032 S049 END3",90]],
+  [67,["古风 · 拢袖回望","S013 S034 S050 S016 S047 END4",96]]
 ]);
 
-function additionalTemplate(choice) {
-  if (!Number.isInteger(choice) || choice < 0 || choice >= 97) return null;
-  const group = choice < 33 ? 0 : choice < 65 ? 1 : 2;
-  const variant = choice - [0, 33, 65][group];
-  const width = [6, 5, 5][group];
-  const body = Array.from({length: 3 + variant % 4}, (_, step) => {
-    const foot = (variant + step * [1, 3, 5][group]) % 22;
-    const gesture = [0, 6, 11][group] + (Math.floor(variant / 22) + step) % width;
-    return 'S' + String(19 + foot * 16 + gesture).padStart(3, '0');
-  });
-  const ids = [['S001','S007','S013'][group], ...body, ['S006','S012','S018'][group]];
-  return [['宅舞', 'K-pop', '古风'][group] + ' · ' + String(variant + 1).padStart(2, '0'), ids.join(' ')];
-}
-
 function getTemplate(choice) {
-  const preset = featuredTemplates.get(choice) ?? additionalTemplate(choice);
+  const preset = featuredTemplates.get(choice);
   if (!preset) return null;
-  const [name, ids] = preset;
+  const [name, ids, bpm] = preset;
   const sequence = ids.split(' ').map(id => ({id, beats:byId.get(id).beats}));
-  const target = sequence.reduce((seconds, action) => seconds + action.beats / 2, 0);
+  const target = [0, 33, 65].includes(choice) ? 8 : sequence.reduce((seconds, action) => seconds + action.beats * 60 / bpm, 0);
   const music = choice < 33 ? '日系电子流行' : choice < 65 ? 'K-pop 舞曲' : '古风国乐';
   const camera = choice >= 33 && choice < 65 ? 'follow' : 'fixed';
-  return {name, sequence, target, music, camera};
+  return {name, sequence, target, bpm, music, camera};
 }
 const byId=new Map(DATA.map(d=>[d.id,d]));
 const MUSIC_PRESETS={'明亮流行':'Bright pop music with a clear rhythmic pulse.','K-pop 舞曲':'K-pop dance production with punchy drums and crisp electronic accents.','日系电子流行':'Japanese electronic pop with playful synth melodies.','古风国乐':'Chinese-inspired instrumental music with plucked strings and flowing melodic phrases.','嘻哈律动':'Hip-hop instrumental with a grounded groove and clear kick and snare.','轻柔氛围':'Soft atmospheric instrumental with a gentle, steady pulse.'};
@@ -52,7 +38,7 @@ function cameraInstruction(state) {
   if(state.camera!=='custom') return 'Locked-off camera throughout.';
   return state.customCamera;
 }
-function makePrompt(p){const music=state.music==='自定义'?state.customMusic:MUSIC_PRESETS[state.music];return `One adult solo dancer, consistent identity and outfit, neutral studio background. Full body including hands and feet stays visible. One continuous take, no cuts, no extra people. Tempo ${state.bpm} BPM; duration ${state.target} seconds. Beat grid is a choreography plan, not audio-verified.\nCAMERA: ${cameraInstruction(state)}\n\n`+p.rows.map(r=>`${r.start.toFixed(3)}–${r.end.toFixed(3)}s (${r.beats} beats): Perform the selected ${r.style} movement “${r.name}” over this interval and finish with a controlled recovery. Camera maintains full-body framing during the same time interval.`).join('\n')+(p.hold?`\n${p.time.toFixed(3)}–${state.target.toFixed(3)}s: Keep the final balanced pose with natural breathing; no additional gesture. Camera holds the same framing.`:'')+'\n\nNatural weight transfer, believable inertia, continuous motion and clean recovery. No teleportation, wardrobe changes, body morphing, duplicated limbs or abrupt framing changes.\n\nMUSIC STYLE:\n'+music}
+function makePrompt(p){const music=state.music==='自定义'?state.customMusic:MUSIC_PRESETS[state.music];return `One adult solo dancer, consistent identity and outfit, neutral studio background. Full body including hands and feet stays visible. One continuous take, no cuts, no extra people. Tempo ${state.bpm} BPM; duration ${state.target} seconds. Beat grid is a choreography plan, not audio-verified.\nCAMERA: ${cameraInstruction(state)}\n\n`+p.rows.map(r=>`${r.start.toFixed(3)}–${r.end.toFixed(3)}s (${r.beats} beats): ${r.en || ("Perform “"+r.name+"” with controlled recovery.")} Carry the ending weight and momentum into the next movement without a pause unless specified. Camera maintains full-body framing during the same time interval.`).join('\n')+(p.hold?`\n${p.time.toFixed(3)}–${state.target.toFixed(3)}s: Keep the final balanced pose with natural breathing; no additional gesture. Camera holds the same framing.`:'')+'\n\nNatural weight transfer, believable inertia, continuous motion and clean recovery. No teleportation, wardrobe changes, body morphing, duplicated limbs or abrupt framing changes.\n\nMUSIC STYLE:\n'+music}
 state=validate(state);if(state.customMusic.length>120)throw Error('自定义音乐最多 120 字符');
 function publicSummary(action){return [action.style,action.type].filter(Boolean).join(' · ')}
 function analyze(autoTarget){if(autoTarget&&state.sequence.length){const duration=state.sequence.reduce((sum,action)=>sum+action.beats,0)*60/state.bpm;state.target=Math.min(120,Math.max(2,Math.ceil(duration*100)/100));}const p=plan();return {target:state.target,plan:{time:p.time,remain:p.remain,hold:p.hold,issues:p.issues.slice(0,1).map(issue=>issue.includes(' → ')?'请调整动作衔接':issue),rows:p.rows.map(r=>({id:r.id,name:r.name,beats:r.beats,minBeats:byId.get(r.id).beats,start:r.start,end:r.end}))},firstConflict:sequenceConflicts(state.sequence)[0]?.i??null}}

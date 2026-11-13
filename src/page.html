@@ -1224,7 +1224,7 @@ SOFTWARE.</pre>
 
 <script>
 const DATA=[];
-const TOTALS={"total":1000,"ready":710};
+const TOTALS={"total":1033,"ready":743};
 
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1404,12 +1404,12 @@ function renderSequence(){
     +`<button class="addtile" onclick="openPicker(${state.sequence.length})" aria-label="添加下一个动作">＋ ${p.rows.length?'添加动作':'添加第一个动作'}</button>`;
 
   $('timeline').innerHTML=p.rows.map(r=>`<div class="block" style="flex:${r.end-r.start}" title="${esc(r.name)}">${esc(r.id)}<span class="timeline-name">${esc(r.name)}</span></div>`).join('')
-    +(p.hold?`<div class="block hold" style="flex:${p.remain}">定格 ${p.remain.toFixed(2)}s</div>`:'');
+    +(p.hold && Number(p.remain.toFixed(2))>0?`<div class="block hold" style="flex:${p.remain}" title="动作结束后保持最后姿势，直到目标时长">末姿保持 ${p.remain.toFixed(2)} 秒</div>`:'');
 
   $('check').className='check'+(p.issues.length?' bad':'');
   $('check').innerHTML=p.issues.length
     ?`<div>待处理 · ${p.issues.map(esc).join('；')}</div>`
-    :`<div>衔接自检通过 · ${p.rows.length} 个动作 · ${state.target.toFixed(2)} 秒${p.hold?' · 末姿定格补足':''}<span class="check-note">依据动作起止姿态检查，生成视频的实际效果需另行确认。</span></div>`;
+    :`<div>衔接自检通过 · ${p.rows.length} 个动作 · ${state.target.toFixed(2)} 秒${p.hold && Number(p.remain.toFixed(2))>0?' · 末姿保持补足':''}<span class="check-note">依据动作起止姿态检查，生成视频的实际效果需另行确认。</span></div>`;
 }
 
 function renderOutput(){
@@ -1443,7 +1443,7 @@ async function copyPrompt(){
   }
 }
 
-$('stats').innerHTML=`<div><strong>${TOTALS.total}</strong>收录动作</div><div><strong>${TOTALS.ready}</strong>可直接编排</div><div><strong>100</strong>编排模板</div>`;
+$('stats').innerHTML=`<div><strong>${TOTALS.total}</strong>收录动作</div><div><strong>${TOTALS.ready}</strong>可直接编排</div><div><strong>9</strong>编排模板</div>`;
 $('coverage').innerHTML='<a href="https://www.zwh233.top" target="_blank" rel="noopener">Mikan设计</a> · 本站原创界面、编排工具及自主编写内容 © 2026 Mikan。引用动作资料：LoveRain1997/h3-prompt-journal（Rev.1.11），按 MIT 许可使用，原资料版权归 <a href="https://github.com/LoveRain1997/h3-prompt-journal" target="_blank" rel="noopener">LoveRain1997</a>；下方保留其版权声明及许可全文。另含本站原创编排与已标注来源的外部舞蹈语汇参考。';
 
 let analysis=null,pickerAnalysis=null,operationBusy=false,pickerRequest=0,pickerTimer;
@@ -1571,25 +1571,21 @@ $('clearDialog').addEventListener('close',event=>{
   if(event.currentTarget.returnValue==='clear')void trySequence([]);
 });
 
-const extraDemoNames=Array.from({length:97},(_,index)=>{
-  const group=index<33?0:index<65?1:2;
-  return ['宅舞','K-pop','古风'][group]+' · '+String(index-[0,33,65][group]+1).padStart(2,'0');
-});
+const extraDemoNames={"0":"宅舞 · 比心问候","1":"宅舞 · 猫爪弹跳","2":"宅舞 · 左右招手","33":"K-pop · 推掌重拍","34":"K-pop · 滚拳开掌","35":"K-pop · 斜击回正","65":"古风 · 展袖归中","66":"古风 · 翻掌托月","67":"古风 · 拢袖回望"};
 let activeDemoChoice=null;
 let activeDemoName='';
 
 function renderMoreDemos(){
   const groups=[
-    {label:'宅舞',start:0,end:33},
-    {label:'K-pop',start:33,end:65},
-    {label:'古风',start:65,end:97}
+    {label:'宅舞',start:0,end:3},
+    {label:'K-pop',start:33,end:36},
+    {label:'古风',start:65,end:68}
   ];
   $('moreDemosPanel').innerHTML=groups.map(g=>{
     const btns=[];
     for(let i=g.start;i<g.end;i++){
-      const num=String(i-g.start+1).padStart(2,'0');
       const fullName=extraDemoNames[i];
-      btns.push(`<button type="button" data-demo="${i}" class="${activeDemoChoice===i?'is-active':''}" title="${esc(fullName)}" onclick="demo(${i},'${esc(fullName)}')">${num}</button>`);
+      btns.push(`<button type="button" data-demo="${i}" class="${activeDemoChoice===i?'is-active':''}" title="${esc(fullName)}" onclick="demo(${i},'${esc(fullName)}')">${esc(fullName.split(" · ")[1])}</button>`);
     }
     return `<div class="more-demos-group"><div class="more-demos-label">${g.label}</div><div class="more-demos-list">${btns.join('')}</div></div>`;
   }).join('');
@@ -1657,9 +1653,9 @@ async function demo(choice,label){
   if(operationBusy)return toast('正在处理，请稍候');
   operationBusy=true;
   try{
-    const {name,sequence,target,music,camera}=await requestTemplate(choice);
+    const {name,sequence,target,bpm,music,camera}=await requestTemplate(choice);
     operationBusy=false;
-    if(await commitState({...state,sequence,bpm:120,target,music,camera})){
+    if(await commitState({...state,sequence,bpm,target,music,camera},false,false)){
       syncMusic();
       const displayName=name;
       setActiveDemo(choice,displayName);
