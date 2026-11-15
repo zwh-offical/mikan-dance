@@ -989,6 +989,11 @@ dialog[open]::backdrop {
     margin-left: 0;
   }
 }
+.verification-dialog { width: min(360px, 94vw); padding: 16px; }
+.verification-dialog .modal-filters { padding: 0; border: 0; }
+.verification-dialog > button { margin-top: 12px; }
+html[lang="en"] .demo-bar { row-gap: 8px; }
+html[lang="en"] .tile h3, html[lang="en"] .section-head { overflow-wrap: anywhere; }
 </style>
 </head>
 <body>
@@ -1239,7 +1244,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.</pre>
   </details>
-</footer>
+<a href="/en" data-language-link>English</a></footer>
 
 <div id="toast" class="toast hidden" role="status"></div>
 
@@ -1277,12 +1282,12 @@ try{
   if(previous)state=validate(JSON.parse(previous));
 }catch(e){}
 
-function go(id){
+function go(id, updateHash=true){
   const home=id==='home';
   $('exitStudio').classList.toggle('hidden',home);
   $('homeNav').classList.toggle('hidden',!home);
   for(const x of ['home','studio','multi'])$(x).classList.toggle('hidden',x!==id);
-  location.hash=id;
+  if(updateHash && location.hash !== '#'+id)location.hash=id;
 }
 
 let toastTimer;
@@ -1642,11 +1647,17 @@ async function verifyTemplateVisitor(siteKey,action='load_template'){
   if(!window.turnstile)await new Promise((resolve,reject)=>{
     const script=document.createElement('script');
     script.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
-    script.onload=resolve;
-    script.onerror=()=>reject(Error('安全验证加载失败，请重试'));
+    const timer=setTimeout(()=>finish(Error('安全验证加载失败，请重试')),12000);
+    function finish(error){
+      clearTimeout(timer);
+      if(error){script.remove();reject(error);}else resolve();
+    }
+    script.onload=()=>finish();
+    script.onerror=()=>finish(Error('安全验证加载失败，请重试'));
     document.head.append(script);
   });
   const dialog=document.createElement('dialog');
+  dialog.className='verification-dialog';
   dialog.setAttribute('aria-label','模板安全验证');
   const content=document.createElement('div');
   content.className='modal-filters';
@@ -1656,17 +1667,19 @@ async function verifyTemplateVisitor(siteKey,action='load_template'){
   dialog.append(cancel);
   document.body.append(dialog);
   dialog.showModal();
-  let widget;
+  let widget, verificationTimer;
   try{
     return await new Promise((resolve,reject)=>{
       const fail=()=>reject(Error('安全验证未完成，请重试'));
+      verificationTimer=setTimeout(fail,90000);
       dialog.addEventListener('cancel',fail,{once:true});
       cancel.onclick=fail;
       widget=turnstile.render(content,{sitekey:siteKey,action,callback:resolve,'error-callback':fail,'expired-callback':fail});
     });
   }finally{
-    if(widget!==undefined)turnstile.remove(widget);
-    dialog.remove();
+    clearTimeout(verificationTimer);
+    try { if(widget!==undefined)turnstile.remove(widget); }
+    finally { dialog.remove(); }
   }
 }
 
@@ -1721,9 +1734,15 @@ async function importProject(e){
 }
 
 syncMusic();invalidate();renderSequence();
-go(['studio','multi'].includes(location.hash.slice(1))?location.hash.slice(1):'home');
+function syncRoute(){
+  const route=location.hash.slice(1);
+  go(['studio','multi'].includes(route)?route:'home',false);
+}
+window.addEventListener('hashchange',syncRoute);
+syncRoute();
 operationBusy=true;
-const entryReady = (async ()=>{
+let entryReady;
+async function verifyEntry(){
   const check = await fetch('/entry-check').then(r=>r.json());
   if(check.verified)return;
   if(!check.siteKey)throw Error(check.error||'人机验证暂不可用');
@@ -1738,10 +1757,15 @@ const entryReady = (async ()=>{
       throw error;
     }
   }
-})();
+}
+function startEntry(){
+operationBusy=true;
+entryReady=verifyEntry();
 entryReady.then(()=>api('analyze',{autoTarget:true})).then(result=>{state.target=result.target;persist();analysis=result;hydrate(result.plan.rows);renderSequence()})
-  .catch(e=>{toast('无法连接服务器：'+e.message);$('check').textContent='服务器连接失败，已保留本地序列，请刷新重试'})
+  .catch(e=>{toast('无法连接服务器：'+e.message);$('check').textContent='服务器连接失败，已保留本地序列。';const retry=document.createElement('button');retry.textContent='重试验证';retry.onclick=()=>{if(!operationBusy)startEntry()};$('check').append(' ',retry)})
   .finally(()=>{operationBusy=false});
+}
+startEntry();
 
 function queuePicker(){clearTimeout(pickerTimer);pickerTimer=setTimeout(()=>{renderPicker()},250)}
 async function renderPicker(){
