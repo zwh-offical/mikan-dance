@@ -1342,6 +1342,10 @@ function invalidate(){
 }
 
 function changed(){
+  if(!state.sequence.length&&activeDemoChoice!==null){
+    setActiveDemo(null);
+    toggleMoreDemos(false);
+  }
   invalidate();
   persist();
   hydrate(analysis?.plan.rows||[]);
