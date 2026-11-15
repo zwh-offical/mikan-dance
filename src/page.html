@@ -730,6 +730,16 @@ html:has(dialog[open]) { overflow: hidden; }
   gap: 12px;
 }
 
+#pickerList .card > div:first-child { min-width: 0; overflow-wrap: anywhere; }
+#pickerList .card > div:last-child { flex: 0 0 auto; }
+#pickerList .card button {
+  box-sizing: border-box;
+  width: 76px;
+  height: 36px;
+  padding: 0;
+  white-space: nowrap;
+}
+
 .card h3 {
   margin: 2px 0;
   font-size: 14px;
