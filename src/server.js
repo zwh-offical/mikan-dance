@@ -1,12 +1,12 @@
 const featuredTemplates = new Map([
-  [0,["宅舞 · 比心问候","S001 S002 S003 S004 S005 S006",120]],
-  [1,["宅舞 · 猫爪弹跳","S001 DANCE1 S022 S038 DANCE2 A6",126]],
+  [0,["宅舞 · 猫爪弹跳","S001 DANCE1 S022 S038 DANCE2 A6",126]],
+  [1,["宅舞 · 比心问候","S001 S019 S039 S004 S003 S006",120]],
   [2,["宅舞 · 左右招手","S002 S021 DANCE1 S037 DANCE2 A21",112]],
   [33,["K-pop · 推掌重拍","S007 S008 S009 S010 S011 S012",120]],
   [34,["K-pop · 滚拳开掌","S008 S027 S043 S010 S011 END1",108]],
   [35,["K-pop · 斜击回正","S007 S028 S044 S010 S029 END2",132]],
-  [65,["古风 · 展袖归中","S013 S014 S015 S016 S017 S018",120]],
-  [66,["古风 · 翻掌托月","S013 S014 S017 S032 S049 END3",90]],
+  [65,["古风 · 展袖归中","S013 S034 S046 S015 S016",84]],
+  [66,["古风 · 翻掌托月","S013 S048 S033 END3",88]],
   [67,["古风 · 拢袖回望","S013 S034 S050 S016 S047 END4",96]]
 ]);
 
@@ -96,7 +96,7 @@ function catalog(body){
   if(replacing===null&&index!==state.sequence.length)throw Error('只能在序列末尾添加动作');
   const q=query.trim().toLowerCase();
   const items=DATA.filter(d=>(style==='全部舞种'||d.style===style)&&(type==='全部类型'||d.type===type)&&[d.id,d.name,moveDisplayName(d,body.locale)].join(' ').toLowerCase().includes(q));
-  return {items:items.map(d=>({id:d.id,name:moveDisplayName(d,body.locale),beats:d.beats,compatible:Boolean(d.ready&&!insertionReason(d,index,replacing))}))};
+  return {items:items.filter(d=>d.ready&&!insertionReason(d,index,replacing)).map(d=>({id:d.id,name:moveDisplayName(d,body.locale),beats:d.beats}))};
 }
 return {analyze,optimize,generate,catalog};}
 const windows=new Map(),operationWindows=new Map();
