@@ -1468,7 +1468,7 @@ function hydrate(items){
 
 async function api(path,extra={},next=state){
   await entryReady;
-  const r=await fetch('/api/'+path,{method:'POST',headers:{'content-type':'application/json','x-dance-request':'1'},body:JSON.stringify({state:next,...extra})});
+  const r=await fetch('/api/'+path,{method:'POST',headers:{'content-type':'application/json','x-dance-request':'1'},body:JSON.stringify({state:next,locale:/^\/en\/?$/.test(location.pathname)?"en":"zh",...extra})});
   const data=await r.json();
 
   if(!r.ok)throw Object.assign(Error(data.error||'服务器暂时不可用'),{siteKey:r.status===401?data.siteKey:null,emailVerification:r.status===428&&data.emailVerification});
